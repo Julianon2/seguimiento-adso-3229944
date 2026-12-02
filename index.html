@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento ADSO 3229944 — Dashboard</title>
+
+<!-- Modern Typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+<!-- Lucide Vector Icons CDN -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+/* ==========================================================================
+   DESIGN SYSTEM & THEME TOKENS
+   ========================================================================== */
+:root {
+  --bg-app: #090d16;
+  --bg-surface: #111726;
+  --bg-surface-glass: rgba(17, 23, 38, 0.75);
+  --bg-card: #161e31;
+  --bg-card-hover: #1d273f;
+  --bg-subtle: #222d48;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(57,169,0, 0.35);
+  
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  
+  --brand-sena: #39a900;
+  --brand-sena-glow: rgba(57, 169, 0, 0.4);
+  
+  --accent-primary: #0284c7;
+  --accent-secondary: #8b5cf6;
+  --accent-soft: rgba(57,169,0, 0.15);
+  --accent-gradient: linear-gradient(135deg, #0284c7 0%, #8b5cf6 100%);
+  
+  --good: #10b981;
+  --good-soft: rgba(16, 185, 129, 0.15);
+  --good-glow: rgba(16, 185, 129, 0.3);
+  
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.15);
+  --warn-glow: rgba(245, 158, 11, 0.3);
+  
+  --bad: #ef4444;
+  --bad-soft: rgba(239, 68, 68, 0.15);
+  --bad-glow: rgba(239, 68, 68, 0.3);
+  
+  --sidebar-width: 270px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.25);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 30px rgba(57,169,0, 0.25);
+}
+
+:root[data-theme="light"] {
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-glass: rgba(255, 255, 255, 0.85);
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --bg-subtle: #f1f5f9;
+  --border: #e2e8f0;
+  --border-glow: rgba(57,169,0, 0.25);
+  
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #94a3b8;
+  
+  --accent-primary: #4f46e5;
+  --accent-secondary: #7c3aed;
+  --accent-soft: rgba(57,169,0, 0.08);
+  
+  --good: #059669;
+  --good-soft: #ecfdf5;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --bad: #dc2626;
+  --bad-soft: #fef2f2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vector icon sizing */
+.lucide {
+  width: 1.2em;
+  height: 1.2em;
+  stroke-width: 2.2;
+  vertical-align: -0.15em;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+/* ==========================================================================
+   HEADER BAR & TOP NAVIGATION
+   ========================================================================== */
+.inst-header {
+  background: linear-gradient(90deg, #0f172a 0%, #064e3b 50%, #14532d 100%);
+  color: #ffffff;
+  padding: 10px 28px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+  position: relative;
+  z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.inst-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sena-logo-badge {
+  background: var(--brand-sena);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 0 16px var(--brand-sena-glow);
+}
+
+.divider-dot {
+  opacity: 0.4;
+}
+
+.inst-title {
+  font-weight: 600;
+}
+
+.inst-sub {
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+.inst-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #34d399;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #34d399;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* ==========================================================================
+   APP LAYOUT
+   ========================================================================== */
+.app-container {
+  display: flex;
+  min-height: calc(100vh - 44px);
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 44px;
+  height: calc(100vh - 44px);
+  z-index: 30;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+  padding: 0 8px 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-size: 17px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--text-main), var(--accent-primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+
+.sidebar-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.nav-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.nav-button .nav-icon {
+  font-size: 18px;
+  color: var(--text-faint);
+  transition: color 0.2s;
+}
+
+.nav-button:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  transform: translateX(3px);
+}
+
+.nav-button:hover .nav-icon {
+  color: var(--accent-primary);
+}
+
+.nav-button.active {
+  background: var(--accent-gradient);
+  color: #ffffff;
+  box-shadow: var(--shadow-glow);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.nav-button.active .nav-icon {
+  color: #ffffff;
+}
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-button.active .nav-badge {
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+}
+
+.sidebar-footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 4px;
+  width: 100%;
+}
+
+.theme-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.theme-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Main Content Area */
+.main-wrapper {
+  flex: 1;
+  min-width: 0;
+  padding: 36px 44px 80px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.view-section {
+  display: none;
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.view-section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile Toggle */
+.mobile-nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 24px;
+  cursor: pointer;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   HERO / SUMMARY BANNER
+   ========================================================================== */
+.hero-card {
+  background: linear-gradient(145deg, var(--bg-surface) 0%, var(--bg-card) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 36px;
+  margin-bottom: 32px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.hero-card::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -15%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(57,169,0, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+  pointer-events: none;
+}
+
+.hero-rings-dual {
+  display: flex;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.ring-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-container svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.ring-bg {
+  fill: none;
+  stroke: var(--bg-subtle);
+  stroke-width: 9;
+}
+
+.ring-progress {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.4));
+}
+
+.ring-center-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ring-value {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-main);
+}
+
+.ring-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+
+.hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  padding: 5px 14px;
+  border-radius: 99px;
+  width: fit-content;
+  border: 1px solid rgba(57,169,0, 0.2);
+}
+
+.hero-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.hero-desc {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 740px;
+}
+
+/* ==========================================================================
+   KPI STRIP CARDS
+   ========================================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-size: 20px;
+  background: var(--bg-subtle);
+  color: var(--accent-primary);
+}
+
+.kpi-card.kpi-good .kpi-icon-wrap { background: var(--good-soft); color: var(--good); }
+.kpi-card.kpi-warn .kpi-icon-wrap { background: var(--warn-soft); color: var(--warn); }
+.kpi-card.kpi-bad .kpi-icon-wrap { background: var(--bad-soft); color: var(--bad); }
+
+.kpi-header {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.kpi-number {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 6px 0 4px;
+  line-height: 1;
+}
+
+.kpi-footnote {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   FILTER CHIPS & SECTION HEADERS
+   ========================================================================== */
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title .lucide {
+  color: var(--accent-primary);
+}
+
+.filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.chip-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 7px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.chip-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.chip-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(57,169,0, 0.35);
+}
+
+/* ==========================================================================
+   COMPETENCY CARDS LIST
+   ========================================================================== */
+.competencies-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.comp-item-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.comp-item-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-glow);
+  transform: translateX(4px);
+  box-shadow: var(--shadow-md);
+}
+
+
+.comp-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.comp-code-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-right: 10px;
+  border: 1px solid rgba(57,169,0, 0.2);
+}
+
+.comp-item-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.comp-guide-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  padding: 4px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+}
+
+.comp-dual-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.bar-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bar-box:hover {
+  background: var(--bg-subtle);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.bar-box.zajuna-box:hover {
+  border-color: var(--good);
+  box-shadow: 0 0 16px var(--good-glow);
+}
+
+.bar-box.sofia-box:hover {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 16px var(--shadow-glow);
+}
+
+.bar-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bar-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bar-box-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.bar-box-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-faint);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.bar-box:hover .bar-box-footer {
+  color: var(--text-main);
+}
+
+.modal-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  overflow-x: auto;
+}
+
+.modal-tab-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.modal-tab-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.modal-tab-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(57,169,0, 0.35);
+}
+
+.modal-tab-content {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.progress-track {
+  height: 9px;
+  background: var(--bg-subtle);
+  border-radius: 99px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+/* ==========================================================================
+   LEARNERS ROSTER TABLE & SEARCH
+   ========================================================================== */
+.roster-controls {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 22px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-input-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 380px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 16px 11px 42px;
+  color: var(--text-main);
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.search-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.roster-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.roster-table th {
+  background: var(--bg-surface);
+  padding: 14px 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.roster-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.roster-table td.col-nowrap {
+  white-space: nowrap;
+}
+
+.roster-table tbody tr {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.roster-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.learner-profile-cell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #fff;
+  font-weight: 700;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.learner-name-text {
+  font-weight: 700;
+  color: var(--text-main);
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-badge.complete { background: var(--good-soft); color: var(--good); }
+.status-badge.attention { background: var(--warn-soft); color: var(--warn); }
+.status-badge.blocked { background: var(--bad-soft); color: var(--bad); }
+
+/* ==========================================================================
+   MODAL WINDOW & DETAILED DIALOGS
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  max-width: 760px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  padding: 26px 30px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--bg-card);
+}
+
+.modal-title-area h3 {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.modal-title-area p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.modal-close-btn {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.modal-close-btn:hover {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-color: var(--bad);
+  transform: rotate(90deg);
+}
+
+.modal-body-content {
+  padding: 26px 30px 36px;
+}
+
+.stat-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.modal-stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+}
+
+.modal-stat-box .lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  letter-spacing: 0.05em;
+}
+
+.modal-stat-box .val {
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.modal-sub-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin: 26px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rap-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+
+.rap-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.rap-name-text {
+  flex: 1;
+  color: var(--text-muted);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Excel Importer UI Styles */
+.btn-header-excel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-header-excel:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.btn-sidebar-excel {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border: 1px solid rgba(57,169,0, 0.25);
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: all 0.2s;
+}
+
+.btn-sidebar-excel:hover {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.upload-dropzone-box {
+  background: var(--bg-card);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.2s ease;
+}
+
+.upload-dropzone-box:hover, .upload-dropzone-box.dragover {
+  border-color: var(--border-glow);
+  background: var(--bg-card-hover);
+}
+
+.dropzone-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--good-soft);
+  color: var(--good);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.dropzone-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.dropzone-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.btn-dropzone-select {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-dropzone-select:hover {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+/* ==========================================================================
+   FOOTER & RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+.footer-note {
+  margin-top: 52px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-faint);
+  line-height: 1.8;
+}
+
+@media (max-width: 992px) {
+  .hero-card { grid-template-columns: 1fr; gap: 28px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .comp-dual-bars { grid-template-columns: 1fr; gap: 14px; }
+}
+
+@media (max-width: 768px) {
+  .app-container { flex-direction: column; }
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    height: 100vh;
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(100%); }
+  .mobile-nav-toggle { display: flex; }
+  .main-wrapper { padding: 24px 18px 60px; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .stat-cards-grid { grid-template-columns: 1fr; }
+  .inst-brand { flex-wrap: wrap; }
+}
+
+/* ==========================================================================
+   DISEÑO DEL HUB (sidebar blanco, fondo Hueso, Verde SENA / LCS)
+   ========================================================================== */
+:root, :root[data-theme="light"] {
+  --hueso: #F4F2EC; --hueso-dark: #e5e1d4;
+  --sena-verde: #39a900; --sena-verde-dark: #236b00;
+  --lcs-verde: #018751;
+  --bg-app: var(--hueso);
+  --bg-surface: #ffffff;
+  --bg-surface-glass: rgba(255,255,255,0.88);
+  --bg-card: #ffffff;
+  --bg-card-hover: #faf9f5;
+  --bg-subtle: #efece3;
+  --border: rgba(226,221,204,0.95);
+  --border-glow: rgba(1,135,81,0.4);
+  --text-main: #0f172a; --text-muted: #334155; --text-faint: #64748b;
+  --accent-primary: #018751; --accent-secondary: #39a900;
+  --accent-soft: rgba(57,169,0,0.1);
+  --accent-gradient: linear-gradient(135deg,#39a900 0%,#018751 100%);
+  --good: #39a900; --good-soft: #f0fdf4;
+  --warn: #d97706; --warn-soft: #fff7ed;
+  --bad: #dc2626; --bad-soft: #fef2f2;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 10px 30px -10px rgba(15,23,42,0.07);
+  --shadow-lg: 0 20px 40px -12px rgba(15,23,42,0.14);
+  --shadow-glow: 0 8px 24px -6px rgba(57,169,0,0.3);
+  --sidebar-width: 260px;
+}
+body { background: var(--hueso); position: relative; }
+body::before { content:''; position:fixed; top:-120px; left:-100px; width:550px; height:550px; pointer-events:none; z-index:0;
+  background: radial-gradient(circle, rgba(57,169,0,0.09) 0%, rgba(57,169,0,0.01) 70%, transparent 100%); border-radius:50%; }
+body::after { content:''; position:fixed; top:15%; right:-150px; width:650px; height:650px; pointer-events:none; z-index:0;
+  background: radial-gradient(circle, rgba(2,132,199,0.08) 0%, rgba(2,132,199,0.01) 70%, transparent 100%); border-radius:50%; }
+.app-container, .main-wrapper { position: relative; z-index: 1; }
+h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-serif; }
+
+/* Layout sin topbar */
+.app-container { min-height: 100vh; }
+.sidebar {
+  top: 0; height: 100vh; width: 260px; padding: 0;
+  background: #ffffff; border-right: 1px solid #e2e8f0;
+  box-shadow: 2px 0 20px rgba(15,23,42,0.04);
+  justify-content: space-between; overflow-y: auto;
+}
+.sidebar-header { padding: 16px 18px; margin: 0; border-bottom: 1px solid #e2e8f0; gap: 11px; }
+.sidebar-brand-icon { width:40px; height:40px; border-radius:10px; background: var(--sena-verde); color:#fff;
+  box-shadow: 0 2px 8px -2px rgba(57,169,0,0.4); }
+.sidebar-brand-icon svg { width:24px; height:24px; }
+.sidebar-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;
+  background:none; -webkit-text-fill-color: #0f172a; }
+.sidebar-subtitle { font-size:10px; color:#64748b; font-weight:600; text-transform:none; letter-spacing:0.3px; margin-top:2px; }
+.nav-group { padding: 14px 10px; gap: 2px; }
+.nav-button { position:relative; padding: 9px 12px; border-radius: 8px; font-size: 12.5px; color:#475569; border:none; }
+.nav-button .nav-icon { font-size: 16px; color:#94a3b8; }
+.nav-button:hover { background:#f1f5f9; color:#0f172a; transform:none; }
+.nav-button:hover .nav-icon { color:#0f172a; }
+.nav-button.active { background: rgba(57,169,0,0.1); color: var(--sena-verde-dark); box-shadow:none; font-weight:700; border:none; }
+.nav-button.active::before { content:''; position:absolute; left:0; top:6px; bottom:6px; width:3.5px; background: var(--sena-verde); border-radius:0 4px 4px 0; }
+.nav-button.active .nav-icon { color: var(--sena-verde-dark); }
+.nav-button.active .nav-badge { background: var(--sena-verde); color:#fff; }
+.nav-badge { background:#f1f5f9; color:#64748b; font-size:10.5px; }
+
+.sidebar-footer { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; padding:12px 14px;
+  border-top:1px solid #e2e8f0; background:#f8fafc; font-size:10px; }
+.sidebar-corte-badge { display:flex; align-items:center; justify-content:space-between; background:rgba(255,107,0,0.08);
+  border:1px solid rgba(255,107,0,0.22); border-radius:6px; padding:5px 8px; font-size:10.5px; font-weight:700; color:#c2410c; }
+.btn-sidebar-excel { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:9px 10px; border-radius:8px;
+  border:none; cursor:pointer; background: var(--sena-verde); color:#fff; font-weight:700; font-size:12px; font-family:inherit; margin:0; }
+.btn-sidebar-excel:hover { background: var(--sena-verde-dark); }
+.sidebar-hub-link { display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:700; color:#475569; text-decoration:none; padding:6px; border-radius:6px; }
+.sidebar-hub-link:hover { background:#e2e8f0; color:#0f172a; }
+
+/* Contenido: tarjetas blancas sobre fondo Hueso */
+.hero-card { background:#ffffff; border:1px solid var(--border); box-shadow: var(--shadow-md); }
+.hero-tag { background: rgba(57,169,0,0.1); color: var(--sena-verde-dark); border-color: rgba(57,169,0,0.3); }
+.kpi-card, .stat-card, .modal-stat-box { background:#ffffff; border:1px solid var(--border); box-shadow: var(--shadow-md); }
+.chip-btn.active { background: var(--sena-verde); border-color: var(--sena-verde); color:#fff; }
+
+/* Boton flotante movil (patron Hub) */
+.floating-sidebar-toggle { display:none; position:fixed; top:16px; left:16px; z-index:210; width:auto; margin:0; height:38px; padding:0 14px 0 10px;
+  background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 6px 18px rgba(15,23,42,0.1); font-family:'Syne',sans-serif; font-size:12px; font-weight:700; }
+@media (max-width: 768px) {
+  .floating-sidebar-toggle { display:inline-flex; }
+  .sidebar.open ~ .main-wrapper .floating-sidebar-toggle { display:none; }
+  .main-wrapper { padding-top: 64px; }
+  .sidebar { top:0; }
+}
+
+/* ===== Matriz de avance (ficha 3229944) ===== */
+.mx-table th.mx-col{text-align:center;cursor:pointer;padding:10px 6px;font-size:11px;min-width:40px;}
+.mx-table th.mx-name,.mx-table td.mx-name{position:sticky;left:0;background:#fff;z-index:2;min-width:230px;cursor:pointer;}
+.mx-cell{text-align:center;font-weight:700;font-size:11px;padding:0;height:34px;border:2px solid #fff;border-radius:6px;}
+.mx-full{background:#d1fae5;color:#065f46;}.mx-mid{background:#fef3c7;color:#92400e;}.mx-low{background:#fee2e2;color:#991b1b;}.mx-none{background:#f1f5f9;color:#94a3b8;}
+.mx-total{text-align:center;font-weight:800;}
+.mx-leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);align-items:center;}
+.mx-dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+@media (max-width:768px){.main-wrapper,.view-section{min-width:0;}.bar-box-footer{flex-wrap:wrap;gap:2px 10px;}.filter-pills{flex-wrap:wrap;}.comp-item-top{flex-wrap:wrap;gap:8px;}.kpi-footnote{overflow-wrap:anywhere;}}
+.mx-dot.mx-full{background:#10b981;}.mx-dot.mx-mid{background:#f59e0b;}.mx-dot.mx-low{background:#ef4444;}.mx-dot.mx-none{background:#cbd5e1;}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand-icon">
+
+        <svg width="24" height="24" viewBox="0 0 64 62" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+            <g transform="translate(-377 -19)">
+              <path d="M409.164 19C412.922 19 415.992 22.09 415.992 25.8778 415.992 29.6656 412.932 32.7556 409.164 32.7556 405.397 32.7556 402.336 29.6656 402.336 25.8778 402.336 22.09 405.407 19 409.164 19"/>
+              <path d="M384.305 41.1884 384.305 41.2183C384.285 41.3379 384.275 41.4177 384.275 41.4675 384.275 41.8264 384.474 42.0855 384.873 42.265 385.282 42.4344 385.9 42.5241 386.747 42.5241 387.395 42.5241 387.893 42.4543 388.262 42.3148 388.631 42.1752 388.81 41.9759 388.81 41.7267 388.81 41.3479 388.082 41.0489 386.647 40.8096 386.478 40.7797 386.348 40.7598 386.268 40.7498 386.179 40.7299 386.039 40.71 385.86 40.6801 383.567 40.3013 382.092 39.8926 381.434 39.454 381.115 39.2347 380.876 38.9855 380.706 38.6965 380.547 38.4074 380.467 38.0785 380.467 37.7096 380.467 36.8125 380.995 36.1248 382.052 35.6563 383.109 35.1878 384.654 34.9486 386.677 34.9486 388.7 34.9486 390.166 35.1678 391.133 35.6064 392.1 36.045 392.578 36.7228 392.578 37.6399L392.578 37.7495 388.78 37.7495 388.78 37.7096C388.78 37.3907 388.591 37.1614 388.202 36.992 387.813 36.8325 387.255 36.7428 386.508 36.7428 385.929 36.7428 385.481 36.8026 385.182 36.9122 384.863 37.0318 384.713 37.1913 384.713 37.4006 384.713 37.7794 385.541 38.1084 387.195 38.3675 387.514 38.4174 387.764 38.4572 387.943 38.4871 389.119 38.6865 389.966 38.8559 390.465 38.9955 390.963 39.135 391.392 39.3045 391.761 39.4939 392.159 39.7132 392.478 39.9923 392.698 40.3312 392.917 40.6701 393.027 41.0389 393.027 41.4476 393.027 42.3746 392.448 43.0823 391.302 43.5907 390.156 44.0891 388.501 44.3383 386.348 44.3383 384.195 44.3383 382.67 44.099 381.723 43.6206 380.766 43.1421 380.298 42.3746 380.298 41.308L380.298 41.1685 384.305 41.1685ZM394.711 44.1987 394.711 35.0881 405.546 35.0881 405.546 37.0518 398.778 37.0518 398.778 38.5071 405.028 38.5071 405.028 40.4508 398.778 40.4508 398.778 42.2151 405.795 42.2151 405.795 44.2087 394.711 44.2087ZM407.5 44.1987 407.5 35.0881 412.643 35.0881 418.155 41.2084 418.155 35.0881 422.063 35.0881 422.063 44.1987 416.72 44.1987 411.387 38.0585 411.387 44.1987 407.49 44.1987ZM432.569 40.5604 430.625 37.2511 428.572 40.5604 432.579 40.5604ZM426.369 44.1987 422.292 44.1987 428.592 35.0881 433.107 35.0881 439.118 44.1987 434.592 44.1987 433.675 42.554 427.366 42.554 426.389 44.1987Z"/>
+              <path d="M389.309 76.3351 385.67 72.9161 396.735 53.6881C397.333 52.6415 396.585 51.3257 395.379 51.3257L377.267 51.3257 377.267 46.5113 406.413 46.5113 389.309 76.3351Z"/>
+              <path d="M428.701 76.3351 432.34 72.9161 421.275 53.6881C420.677 52.6415 421.425 51.3257 422.631 51.3257L440.743 51.3257 440.743 46.5113 411.597 46.5113 428.701 76.3351Z"/>
+              <path d="M408.965 51.5949C408.965 51.5949 409.005 51.5251 409.005 51.5251L425.432 78.7174 421.066 80.99 410.48 63.2373C409.852 62.1907 408.347 62.1907 407.729 63.2373 404.2 69.1981 397.213 80.99 397.213 80.99L392.947 78.8768C392.947 78.8768 408.088 53.09 408.965 51.5949"/>
+            </g>
+          </svg>
+      </div>
+      <div>
+        <div class="sidebar-title">Seguimiento ADSO 3229944</div>
+        <div class="sidebar-subtitle">SENA · Ficha 3229944 · Fase 5 React y Tailwind</div>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <button class="nav-button active" data-view="resumen">
+        <i data-lucide="layout-dashboard" class="nav-icon"></i>
+        <span>Resumen General</span>
+      </button>
+      <button class="nav-button" data-view="matriz">
+        <i data-lucide="grid-3x3" class="nav-icon"></i>
+        <span>Matriz de Avance</span>
+        <span class="nav-badge" id="badgeSesiones">—</span>
+      </button>
+      <button class="nav-button" data-view="aprendices">
+        <i data-lucide="users" class="nav-icon"></i>
+        <span>Aprendices</span>
+        <span class="nav-badge" id="badgeAprendices">—</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-corte-badge">
+        <span id="fuenteDatos">Cargando…</span><span id="horaDatos"></span>
+      </div>
+      <button class="btn-sidebar-excel" id="sidebarUpdateBtn">
+        <i data-lucide="refresh-cw"></i> Actualizar Datos
+      </button>
+      <a class="sidebar-hub-link" href="https://julianon2.github.io/fase5-react-tailwind/explorar.html">
+        <i data-lucide="arrow-left"></i> Volver al Hub
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-wrapper">
+
+    <button class="mobile-nav-toggle floating-sidebar-toggle" id="mobileMenuBtn">
+      <i data-lucide="menu"></i> <span>Menú</span>
+    </button>
+
+    <!-- ================= RESUMEN VIEW ================= -->
+    <section class="view-section active" id="view-resumen">
+
+      <div class="hero-card">
+        <div class="hero-rings-dual">
+          <div class="ring-container">
+            <svg viewBox="0 0 116 116">
+              <circle class="ring-bg" cx="58" cy="58" r="46"></circle>
+              <circle class="ring-progress" id="ringGuias" cx="58" cy="58" r="46" stroke="#10b981" stroke-dasharray="289" stroke-dashoffset="289"></circle>
+            </svg>
+            <div class="ring-center-content">
+              <div class="ring-value num" id="ringGuiasPct">—</div>
+              <div class="ring-label">Guías</div>
+            </div>
+          </div>
+
+          <div class="ring-container">
+            <svg viewBox="0 0 116 116">
+              <circle class="ring-bg" cx="58" cy="58" r="46"></circle>
+              <circle class="ring-progress" id="ringEjer" cx="58" cy="58" r="46" stroke="#0284c7" stroke-dasharray="289" stroke-dashoffset="289"></circle>
+            </svg>
+            <div class="ring-center-content">
+              <div class="ring-value num" id="ringEjerPct">—</div>
+              <div class="ring-label">Ejercicios</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-info">
+          <span class="hero-tag">
+            <i data-lucide="sparkles"></i> Ficha 3229944 · Competencia 220501096
+          </span>
+          <h1 class="hero-title">Avance del grupo en la Fase 5: React y Tailwind</h1>
+          <p class="hero-desc">
+            Cada aprendiz marca sus pasos en la guía de la sesión y pulsa <b>Enviar todo mi progreso</b>. Este panel reúne esos envíos desde la hoja de cálculo: avance por sesión, por aprendiz y quién aún no ha enviado. El <b>checklist final</b> no se cuenta.
+          </p>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid" id="kpiRow"></div>
+
+      <!-- Sesiones -->
+      <div class="section-header-row">
+        <h2 class="section-title"><i data-lucide="bar-chart-3"></i> Avance por Sesión</h2>
+        <div class="filter-pills" id="filtroSesiones">
+          <button class="chip-btn active" data-filter="all">Todas</button>
+          <button class="chip-btn" data-filter="fund">S19–S26</button>
+          <button class="chip-btn" data-filter="migr">S27–S36</button>
+          <button class="chip-btn" data-filter="extra">Extras</button>
+        </div>
+      </div>
+
+      <div class="competencies-container" id="listaSesiones"></div>
+
+    </section>
+
+    <!-- ================= MATRIZ VIEW ================= -->
+    <section class="view-section" id="view-matriz">
+      <div class="section-header-row" style="margin-bottom: 24px;">
+        <div>
+          <h2 class="section-title"><i data-lucide="grid-3x3"></i> Matriz de Avance: Aprendices × Sesiones</h2>
+          <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
+            Cada celda es el porcentaje de pasos completados en esa sesión (guía y ejercicios juntos). Clic en un nombre para ver su expediente o en una sesión para ver quién falta.
+          </p>
+        </div>
+        <div class="mx-leyenda">
+          <span><i class="mx-dot mx-full"></i> 100%</span>
+          <span><i class="mx-dot mx-mid"></i> 50–99%</span>
+          <span><i class="mx-dot mx-low"></i> 1–49%</span>
+          <span><i class="mx-dot mx-none"></i> Sin envío</span>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="roster-table mx-table" id="tablaMatriz"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= APRENDICES VIEW ================= -->
+    <section class="view-section" id="view-aprendices">
+      <div class="roster-controls">
+        <div>
+          <h2 class="section-title"><i data-lucide="user-check"></i> Aprendices <span id="tituloCuenta"></span></h2>
+          <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
+            Haz clic en cualquier fila para abrir el expediente con el detalle de cada sesión.
+          </p>
+        </div>
+
+        <div class="search-input-wrap">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="searchInput" class="search-input" placeholder="Buscar aprendiz por nombre...">
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="roster-table" id="rosterTable">
+            <thead>
+              <tr>
+                <th style="width: 50px;">#</th>
+                <th>Aprendiz</th>
+                <th style="width: 110px; text-align: center;">Guías</th>
+                <th style="width: 110px; text-align: center;">Ejercicios</th>
+                <th style="width: 150px;">Último envío</th>
+                <th style="width: 180px;">Estado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <b>Fuente:</b> hoja de cálculo "Progreso", alimentada por el botón <b>Enviar todo mi progreso</b> de cada guía. El avance es el que reporta cada aprendiz.<br>
+      Se cuentan los pasos de cada guía y de cada ejercicio; el checklist final no suma. Si un aprendiz envía varias veces, se juntan los pasos de todos sus envíos. Si una guía se amplió después de que alguien ya la había terminado, se respeta su envío completo.
+    </footer>
+
+  </main>
+</div>
+
+<!-- ================= MODAL DIALOG ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="modal-back-btn" id="modalBackBtn" style="display:none; background:var(--bg-surface); border:1px solid var(--border); color:var(--text-main); padding:6px 12px; border-radius:var(--radius-md); font-size:12.5px; font-weight:700; cursor:pointer; align-items:center; gap:6px;">
+          <i data-lucide="arrow-left"></i> Volver
+        </button>
+        <div class="modal-title-area">
+          <h3 id="modalName">—</h3>
+          <p id="modalDoc">—</p>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="modalClose"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body-content" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   DATOS ESTATICOS (se generan desde el repositorio de materiales)
+   ========================================================================== */
+const SESIONES = [{"clave":"S19","etiqueta":"S19","nombre":"Tailwind CSS","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_TAILWIND_INTRO","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6"]},{"archivo":"03_EJERCICIOS_PRACTICA","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S20","etiqueta":"S20","nombre":"Componentes y Responsive","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_COMPONENTES_RESPONSIVE","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5"]},{"archivo":"03_EJERCICIOS_PRACTICA_S20","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S21","etiqueta":"S21","nombre":"Componentes y JSX","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_COMPONENTES_JSX","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5"]},{"archivo":"03_EJERCICIOS_PRACTICA_S21","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S22","etiqueta":"S22","nombre":"Props y Componentes","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_PROPS_COMPONENTES","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5"]},{"archivo":"03_EJERCICIOS_PRACTICA_S22","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S23","etiqueta":"S23","nombre":"useState y Eventos","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_USESTATE_EVENTOS","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5"]},{"archivo":"03_EJERCICIOS_PRACTICA_S23","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S24","etiqueta":"S24","nombre":"useEffect y Fetch","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_USEEFFECT_FETCH","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5"]},{"archivo":"03_EJERCICIOS_PRACTICA_S24","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S25","etiqueta":"S25","nombre":"React Router","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_REACT_ROUTER","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5"]},{"archivo":"03_EJERCICIOS_PRACTICA_S25","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S26","etiqueta":"S26","nombre":"Context API","fase":"Fundamentos de React y Tailwind","grupo":"fund","items":[{"archivo":"02_GUIA_CONTEXT_API","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5"]},{"archivo":"03_EJERCICIOS_PRACTICA_S26","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"EXTRA_REBRANDING","etiqueta":"Reb.","nombre":"Identidad visual premium","fase":"Sesión extra","grupo":"extra","items":[{"archivo":"02_GUIA_REBRANDING","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6"]}]},{"clave":"S27","etiqueta":"S27","nombre":"Migrar Home, Nosotros y Contacto","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6","paso7","paso8"]}]},{"clave":"S28","etiqueta":"S28","nombre":"Migrar Productos","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MIGRAR_PRODUCTOS","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6"]},{"archivo":"03_EJERCICIOS_PRACTICA_S28","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"S29","etiqueta":"S29","nombre":"Detalle de Producto","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MIGRAR_PRODUCTO_DETALLE","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6"]},{"archivo":"03_EJERCICIOS_PRACTICA_S29","tipo":"ejercicio","rotulo":"Ejercicios","pasos":["ej1","ej2","ej3","git"]}]},{"clave":"EXTRA_BASE_DATOS_LOCAL","etiqueta":"BD","nombre":"Base de datos local","fase":"Sesión extra","grupo":"extra","items":[{"archivo":"02_GUIA_BASE_DATOS_LOCAL","tipo":"guia","rotulo":"Guía 02","pasos":["paso0","paso1","paso2","paso3","paso4","paso5","paso6","paso7"]},{"archivo":"03_GUIA_CRUD_MONGODB","tipo":"guia","rotulo":"Guía 03","pasos":["paso0","paso1","paso2","paso3","paso4","paso5","paso6","paso7"]}]},{"clave":"S30","etiqueta":"S30","nombre":"Login y Registro","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MIGRAR_LOGIN_REGISTRO","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6"]},{"archivo":"03_GUIA_VALIDAR_CORREOS","tipo":"guia","rotulo":"Guía 03","pasos":["paso1","paso2","paso3","paso4","paso5"]}]},{"clave":"S31","etiqueta":"S31","nombre":"Carrito (parte 1)","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MIGRAR_CARRITO_GESTION","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6","paso7","paso8"]},{"archivo":"03_GUIA_ORDENAR_CARPETAS","tipo":"guia","rotulo":"Guía 03","pasos":["paso1","paso2","paso3","paso4","paso5","paso6","paso7","paso8"]}]},{"clave":"S32","etiqueta":"S32","nombre":"Carrito y pago con Wompi","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6","paso7","paso8"]}]},{"clave":"S33","etiqueta":"S33","nombre":"Mis Pedidos","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MIGRAR_MIS_PEDIDOS","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6"]}]},{"clave":"S34","etiqueta":"S34","nombre":"Mi Cuenta","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MI_CUENTA_DASHBOARD","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6","paso7","paso8"]}]},{"clave":"S35","etiqueta":"S35","nombre":"Mi Cuenta II","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_MI_CUENTA_SEGURIDAD","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6","paso7","paso8"]}]},{"clave":"S36","etiqueta":"S36","nombre":"Panel de administración","fase":"Migración de TechStore Pro","grupo":"migr","items":[{"archivo":"02_GUIA_PANEL_ADMIN_RUTAS_PROTEGIDAS","tipo":"guia","rotulo":"Guía 02","pasos":["paso1","paso2","paso3","paso4","paso5","paso6","paso7","paso8"]}]}];
+const APRENDICES = ["ANDRES STEVEN LOPEZ SCARPETTA","EDGAR STICK LOPEZ MURCIA","HEYDER IVAN VELASCO DELGADO","JESUS DAVID ORTIZ MUÑOZ","JHOJAN STEVEN SERRANO PATIÑO","JHON EDGARDO LUGO VILLANUEVA","JONIER STIVEN GUTIERREZ SALCEDO","JUAN PABLO PORRAS LOZANO","KEVIN MIGUEL ORTIZ TELLEZ","LAURA FERNANDA SOSA CEDIEL","LEIDY VIVIANA SANCHEZ ACOSTA","LUIS CARLOS CADENA VALENCIA","MARTIN SMITH LOPEZ MURCIA","MICHAEL FERMAN HERNANDEZ BERMUDEZ","NITSON ESTIVEN LOPEZ YUSTES"];
+const RESPALDO = {"generado":"2 de dic de 2026","filas":[["2026-09-24T02:06:53.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:20:08.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:28:33.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:31:12.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:33:48.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:33:49.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:36:42.000Z","LUIS CARLOS CADENA VALENCIA","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3",4],["2026-09-24T02:37:55.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:42:34.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5",6],["2026-09-24T02:43:04.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5",6],["2026-09-24T02:43:19.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T02:45:27.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-24T02:45:46.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-24T02:49:29.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3",4],["2026-09-24T02:49:40.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-24T02:51:43.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-24T02:57:13.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-24T02:58:49.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-24T03:05:35.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-24T03:08:28.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-25T01:12:34.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T01:20:07.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T01:20:12.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T01:48:14.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-25T01:50:54.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T01:52:26.000Z","LUIS CARLOS CADENA VALENCIA","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-25T01:55:43.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T01:58:15.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4",5],["2026-09-25T01:58:25.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T02:02:16.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-25T02:04:04.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-25T02:04:17.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-25T02:05:07.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T02:05:19.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T02:05:25.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-25T02:09:21.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-25T02:23:01.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T02:27:13.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-25T02:38:11.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-25T02:44:12.000Z","HEYDER IVAN VELASCO DELGADO","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-09-25T02:44:58.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-09-25T02:45:26.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-09-25T02:52:31.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-09-26T00:37:35.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:27:29.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:33:06.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-01T00:33:29.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:37:31.000Z","LUIS CARLOS CADENA VALENCIA","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-01T00:42:02.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:47:43.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S21","ej1,ej3,checklist",4],["2026-10-01T00:49:48.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:50:51.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:51:21.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-01T00:52:03.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:52:09.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T00:58:42.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-01T01:04:55.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-01T01:13:26.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T01:15:07.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T01:16:46.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-01T01:48:13.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T01:48:49.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-01T01:52:41.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T02:05:15.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-01T03:03:03.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_COMPONENTES_JSX","paso1,paso2,paso3,paso4,checklist",5],["2026-10-02T02:19:30.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-10-02T02:48:01.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA","ej1,ej2,ej3,checklist",4],["2026-10-07T22:22:58.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_COMPONENTES_RESPONSIVE","paso1,paso2,paso3,paso4,checklist",5],["2026-10-07T22:33:42.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S20","ej1,ej2,ej3,checklist",4],["2026-10-08T00:40:43.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-08T00:40:43.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-08T00:41:32.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-08T00:55:29.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-08T01:00:30.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-08T01:05:19.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-08T01:07:29.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_COMPONENTES_JSX","paso1,paso3,paso4,checklist",5],["2026-10-08T01:10:06.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4",5],["2026-10-08T01:10:35.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-08T01:20:32.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-08T01:21:05.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3",4],["2026-10-08T01:21:37.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S21","ej1,ej2,ej3,checklist",4],["2026-10-08T01:57:34.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S22","ej2,ej3,checklist",4],["2026-10-08T01:57:44.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-08T02:05:14.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-08T02:06:03.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-08T02:10:13.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-08T02:19:02.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-08T02:21:38.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4",5],["2026-10-08T02:36:22.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S22","ej1,ej3,checklist",4],["2026-10-08T02:36:50.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-09T00:48:54.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T00:50:16.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T00:50:17.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T00:54:39.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T01:02:33.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-09T01:02:43.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T01:02:44.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-09T01:02:54.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T01:03:08.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T01:05:10.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T01:11:13.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T01:11:28.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T01:12:27.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T01:14:04.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T01:14:44.000Z","LUIS CARLOS CADENA VALENCIA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T01:34:04.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T01:35:49.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3",4],["2026-10-09T01:35:57.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T01:55:06.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3",4],["2026-10-09T01:55:22.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3",4],["2026-10-09T01:55:25.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T02:02:21.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T02:15:07.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T02:18:59.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T02:36:58.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T02:39:14.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T02:39:36.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T03:05:28.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-09T03:05:33.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T03:11:00.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-09T03:11:51.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-12T22:47:57.000Z","KEVIN MIGUEL ORTIZ TELLEZ","02_GUIA_TAILWIND_INTRO","paso1,paso2,paso3,paso4,checklist",6],["2026-10-15T00:41:26.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T00:58:50.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T01:09:24.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T01:19:40.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4",5],["2026-10-15T01:49:30.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3",4],["2026-10-15T01:49:40.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T02:03:36.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T02:03:40.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T02:14:59.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_PROPS_COMPONENTES","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T02:26:09.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T02:26:43.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T02:30:22.000Z","HEYDER IVAN VELASCO DELGADO","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T02:31:18.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T02:31:22.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S22","ej1,ej2,ej3,checklist",4],["2026-10-15T02:44:37.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T02:47:15.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T02:57:23.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T02:57:40.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T03:04:58.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T03:07:07.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-15T03:07:28.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-15T03:12:58.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-16T03:05:53.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T00:30:49.000Z","LUIS CARLOS CADENA VALENCIA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-17T00:49:28.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-17T00:50:58.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T01:00:51.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T01:02:52.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T01:18:25.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T01:40:39.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T01:58:55.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T02:02:58.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T02:04:06.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T02:04:26.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T02:06:57.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T02:11:27.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T02:11:29.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T02:20:30.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T02:20:34.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T02:20:38.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T02:34:35.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4",5],["2026-10-17T02:49:45.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T02:59:29.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,checklist",5],["2026-10-17T02:59:34.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T03:02:29.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4",5],["2026-10-17T03:02:57.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3",4],["2026-10-17T03:03:09.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T03:10:52.000Z","LUIS CARLOS CADENA VALENCIA","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T03:11:19.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-17T03:11:19.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-17T03:11:24.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-20T01:32:10.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_USESTATE_EVENTOS","paso1,paso2,paso3,paso4,checklist",5],["2026-10-20T01:47:35.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S23","ej1,ej2,ej3,checklist",4],["2026-10-20T03:10:23.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_USEEFFECT_FETCH","paso1,paso2,paso3,paso4,checklist",5],["2026-10-20T03:24:22.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S24","ej1,ej2,ej3,checklist",4],["2026-10-22T01:58:21.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:07:00.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:09:28.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:13:09.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:32:49.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T02:36:12.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3",4],["2026-10-22T02:36:43.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-22T02:36:46.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T02:38:55.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-22T02:39:32.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:41:39.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:41:48.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:48:28.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T02:50:49.000Z","EDGAR STICK LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T02:53:01.000Z","LUIS CARLOS CADENA VALENCIA","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T02:55:25.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T03:01:20.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T03:03:50.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T03:06:56.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-22T03:41:56.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-22T03:42:29.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-23T00:43:02.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T00:44:27.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T00:46:51.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T01:05:15.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T01:05:56.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T01:06:10.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T01:16:06.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-23T01:17:15.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-10-23T01:18:21.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T01:59:49.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T02:10:03.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-23T02:22:34.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T02:29:42.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-23T02:53:39.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-23T03:02:55.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-23T03:05:35.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-10-23T03:05:47.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-23T03:19:30.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-23T22:57:53.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-24T00:01:33.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-24T00:15:37.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7",8],["2026-10-24T00:52:50.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-10-30T01:37:57.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-30T01:58:43.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S25","ej1,ej2,ej3,checklist",4],["2026-10-30T01:59:49.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_REACT_ROUTER","paso1,paso2,paso3,paso4,checklist",5],["2026-10-30T02:12:52.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-10-30T02:31:03.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-30T02:32:25.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_REBRANDING","paso5",6],["2026-10-30T02:32:32.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-30T02:33:53.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-10-30T02:45:03.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,checklist",4],["2026-11-04T22:41:41.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_CONTEXT_API","paso1,paso2,paso3,paso4,checklist",5],["2026-11-04T23:12:22.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S26","ej1,ej2,ej3,checklist",4],["2026-11-05T00:55:31.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T00:59:02.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T01:15:47.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T01:19:06.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T01:46:12.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,checklist",4],["2026-11-05T01:57:46.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T02:04:36.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T02:14:22.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,checklist",4],["2026-11-05T02:14:25.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,checklist",4],["2026-11-05T02:23:54.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T02:23:59.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T02:31:21.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,checklist",4],["2026-11-05T02:32:29.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T02:43:50.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-11-05T02:46:04.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T02:46:11.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,checklist",4],["2026-11-05T02:46:54.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T02:50:07.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,checklist",4],["2026-11-05T02:50:48.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,checklist",4],["2026-11-05T02:51:04.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,checklist",4],["2026-11-05T02:52:39.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,checklist",4],["2026-11-05T02:56:12.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-05T03:03:27.000Z","MARTIN SMITH LOPEZ MURCIA","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,checklist",4],["2026-11-05T22:07:09.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,checklist",6],["2026-11-05T22:07:18.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-06T03:10:38.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3",4],["2026-11-06T03:11:32.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,checklist",4],["2026-11-06T20:54:53.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,checklist",8],["2026-11-06T23:57:58.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5",6],["2026-11-06T23:58:11.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-07T00:36:23.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-07T00:47:56.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso4,paso5,paso6,checklist",8],["2026-11-07T00:58:04.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-07T01:13:15.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,checklist",4],["2026-11-07T02:40:57.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,checklist",6],["2026-11-07T02:41:05.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-07T03:08:34.000Z","MARTIN SMITH LOPEZ MURCIA","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso4,checklist",5],["2026-11-07T03:08:40.000Z","MARTIN SMITH LOPEZ MURCIA","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso3,paso4,checklist",5],["2026-11-07T16:19:30.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-07T17:28:34.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_REBRANDING","paso1,paso2,paso3,paso4,paso5",6],["2026-11-12T00:15:08.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-11-12T00:16:27.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",8],["2026-11-12T00:35:46.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6",7],["2026-11-12T00:36:28.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-12T00:36:32.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-12T00:49:25.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-12T02:11:00.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-12T02:24:04.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6",7],["2026-11-12T02:24:07.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-12T02:41:19.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,checklist",7],["2026-11-12T02:41:28.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-12T02:42:04.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-12T02:48:07.000Z","JONIER STIVEN GUTIERREZ SALCEDO","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-12T02:53:20.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso3,paso4,paso5",6],["2026-11-12T02:53:22.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-12T02:53:31.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8",9],["2026-11-12T02:53:44.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-12T03:01:55.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-12T03:07:09.000Z","JHOJAN STEVEN SERRANO PATIÑO","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-12T03:07:13.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-12T03:09:39.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-12T03:17:42.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-12T22:42:19.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-12T23:44:37.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-13T00:20:45.000Z","EDGAR STICK LOPEZ MURCIA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T00:20:58.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,git,checklist",5],["2026-11-13T00:26:15.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-13T00:59:00.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-13T01:19:15.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T02:14:13.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-13T02:22:59.000Z","MARTIN SMITH LOPEZ MURCIA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T02:23:16.000Z","MARTIN SMITH LOPEZ MURCIA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T02:37:25.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T02:58:16.000Z","JHON EDGARDO LUGO VILLANUEVA","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,git,checklist",5],["2026-11-13T03:15:38.000Z","NITSON ESTIVEN LOPEZ YUSTES","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-13T12:07:51.000Z","JHOJAN STEVEN SERRANO PATIÑO","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T14:01:40.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T17:23:23.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-13T17:43:35.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-14T00:52:09.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T01:05:39.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T01:10:13.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T01:10:17.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T01:52:35.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T01:53:33.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T02:52:54.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S29","ej1,ej2,ej3,git,checklist",5],["2026-11-14T02:53:08.000Z","JESUS DAVID ORTIZ MUÑOZ","03_EJERCICIOS_PRACTICA_S28","ej1,ej2,ej3,git,checklist",5],["2026-11-14T02:53:27.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_MIGRAR_HOME_NOSOTROS_CONTACTO","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T02:54:43.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-14T02:55:48.000Z","JESUS DAVID ORTIZ MUÑOZ","03_GUIA_CRUD_MONGODB","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-14T03:05:25.000Z","JESUS DAVID ORTIZ MUÑOZ","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-14T04:47:27.000Z","JESUS DAVID ORTIZ MUÑOZ","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso7,paso8,checklist",9],["2026-11-14T04:47:43.000Z","JESUS DAVID ORTIZ MUÑOZ","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-16T16:01:55.000Z","JESUS DAVID ORTIZ MUÑOZ","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-18T00:28:28.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-18T00:28:34.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-19T00:59:16.000Z","ANDRES STEVEN LOPEZ SCARPETTA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-19T00:59:17.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-19T02:13:48.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-19T02:29:44.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-19T02:32:21.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6",7],["2026-11-19T02:32:31.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6",7],["2026-11-19T02:32:40.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-19T02:41:10.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-19T03:00:17.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-19T03:08:13.000Z","LUIS CARLOS CADENA VALENCIA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-19T03:08:31.000Z","LUIS CARLOS CADENA VALENCIA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-19T23:44:28.000Z","LUIS CARLOS CADENA VALENCIA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-20T00:19:31.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_MIGRAR_PRODUCTOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-20T00:49:10.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_LOGIN_REGISTRO","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-20T00:53:31.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-20T01:03:11.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-20T01:07:49.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-20T02:04:32.000Z","JHON EDGARDO LUGO VILLANUEVA","03_GUIA_VALIDAR_CORREOS","paso1,paso2,paso3,paso4,paso5,checklist",6],["2026-11-20T02:05:39.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-20T02:08:57.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-20T02:13:16.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MI_CUENTA_DASHBOARD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-20T02:59:57.000Z","MARTIN SMITH LOPEZ MURCIA","02_GUIA_MI_CUENTA_DASHBOARD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-20T03:06:11.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-20T03:11:24.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MI_CUENTA_DASHBOARD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-20T13:04:00.000Z","JONIER STIVEN GUTIERREZ SALCEDO","02_GUIA_MI_CUENTA_DASHBOARD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-24T00:16:03.000Z","NITSON ESTIVEN LOPEZ YUSTES","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-24T02:34:01.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-25T23:49:42.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-11-25T23:49:46.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_CARRITO_PAGO_WOMPI","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-26T01:08:25.000Z","MICHAEL FERMAN HERNANDEZ BERMUDEZ","02_GUIA_MI_CUENTA_SEGURIDAD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-26T01:09:53.000Z","ANDRES STEVEN LOPEZ SCARPETTA","02_GUIA_MI_CUENTA_SEGURIDAD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-26T01:15:43.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MIGRAR_MIS_PEDIDOS","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-26T01:45:20.000Z","EDGAR STICK LOPEZ MURCIA","02_GUIA_MI_CUENTA_SEGURIDAD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-26T02:22:24.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MI_CUENTA_DASHBOARD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-26T02:23:16.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_MI_CUENTA_DASHBOARD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-26T02:49:00.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5",7],["2026-11-26T02:49:16.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,checklist",7],["2026-11-26T02:49:24.000Z","HEYDER IVAN VELASCO DELGADO","02_GUIA_MIGRAR_PRODUCTO_DETALLE","paso1,paso2,paso3,paso4,paso5,paso6,checklist",7],["2026-11-26T03:15:55.000Z","LUIS CARLOS CADENA VALENCIA","02_GUIA_MI_CUENTA_SEGURIDAD","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-11-28T00:27:10.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso7,paso8,checklist",9],["2026-11-28T00:27:32.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","02_GUIA_MIGRAR_CARRITO_GESTION","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-12-01T22:24:59.000Z","JHON EDGARDO LUGO VILLANUEVA","02_GUIA_BASE_DATOS_LOCAL","paso0,paso1,paso2,paso3,paso4,paso5,paso6,paso7,checklist",9],["2026-12-02T00:26:06.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9],["2026-12-02T00:26:10.000Z","LEIDY VIVIANA SANCHEZ ACOSTA","03_GUIA_ORDENAR_CARPETAS","paso1,paso2,paso3,paso4,paso5,paso6,paso7,paso8,checklist",9]]};
+const HOJA_ID = '1dVRJkbpCZEKcvLPY_cv1Q-qqryCk8_yQmFhmmGaCKUs';
+const HOJA_URL = 'https://docs.google.com/spreadsheets/d/' + HOJA_ID + '/gviz/tq?sheet=Progreso&tqx=out:json';
+
+/* ==========================================================================
+   ESTADO
+   ========================================================================== */
+let ESTADO = {};          // NOMBRE -> archivo -> { hechos:Set, ultima:Date, envios:n }
+let NOMBRES = [];
+let TOTAL_ENVIOS = 0;
+let ULTIMO_ENVIO = null;
+let filtroSesiones = 'all';
+let historial = [];
+let vistaModal = null;
+
+const ITEMS = [];
+SESIONES.forEach(s => s.items.forEach(it => ITEMS.push(Object.assign({ sesion: s }, it))));
+
+/* ==========================================================================
+   UTILIDADES
+   ========================================================================== */
+function pct(a, b) { return b === 0 ? 0 : Math.round(100 * a / b); }
+function colorForPct(p) { return p === 100 ? 'var(--good)' : (p >= 50 ? 'var(--warn)' : 'var(--bad)'); }
+function bonito(n) { return n.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); }
+function iniciales(n) { return n.split(' ').map(x => x[0]).slice(0, 2).join(''); }
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function fechaCorta(d) { return d ? d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : '—'; }
+function refreshIcons() { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); }
+
+function hechosItem(nombre, it) {
+  const a = (ESTADO[nombre] || {})[it.archivo];
+  if (!a) return 0;
+  if (a.completo) return it.pasos.length;
+  return it.pasos.filter(p => a.hechos.has(p)).length;
+}
+function totalItem(items, nombres) {
+  let got = 0, max = 0;
+  nombres.forEach(n => items.forEach(it => { got += hechosItem(n, it); max += it.pasos.length; }));
+  return [got, max];
+}
+function totalAprendiz(nombre, tipo) {
+  const items = ITEMS.filter(it => !tipo || it.tipo === tipo);
+  return totalItem(items, [nombre]);
+}
+function enviosAprendiz(nombre) {
+  const e = ESTADO[nombre] || {};
+  let n = 0, ultima = null;
+  Object.keys(e).forEach(k => { n += e[k].envios; if (!ultima || e[k].ultima > ultima) ultima = e[k].ultima; });
+  return { n, ultima };
+}
+function completaronItem(it) {
+  return NOMBRES.filter(n => hechosItem(n, it) === it.pasos.length).length;
+}
+
+/* ==========================================================================
+   CARGA DE DATOS (hoja de Google, sin Apps Script)
+   ========================================================================== */
+function parseFechaGviz(v) {
+  const m = /^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(v || '');
+  if (!m) return new Date(v);
+  return new Date(+m[1], +m[2], +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+}
+
+function cargarHoja() {
+  return new Promise((resolve, reject) => {
+    window.google = window.google || {};
+    window.google.visualization = window.google.visualization || {};
+    let termino = false;
+    window.google.visualization.Query = {
+      setResponse: function (resp) {
+        termino = true;
+        if (!resp || resp.status !== 'ok') return reject(new Error('respuesta no válida'));
+        const filas = resp.table.rows.map(r => {
+          const c = r.c;
+          return {
+            fecha: parseFechaGviz(c[0] && c[0].v),
+            nombre: String((c[1] && c[1].v) || '').trim().toUpperCase(),
+            archivo: String((c[3] && c[3].v) || '').trim(),
+            pasos: String((c[6] && c[6].v) || '').split(',').map(x => x.trim()).filter(Boolean),
+            total: Number((c[5] && c[5].v) || 0)
+          };
+        }).filter(f => f.nombre && f.archivo);
+        resolve(filas);
+      }
+    };
+    const s = document.createElement('script');
+    s.src = HOJA_URL + '&_=' + Date.now();
+    s.onerror = () => { if (!termino) reject(new Error('no se pudo cargar')); };
+    document.head.appendChild(s);
+    setTimeout(() => { if (!termino) reject(new Error('tiempo agotado')); }, 15000);
+  });
+}
+
+function filasRespaldo() {
+  return RESPALDO.filas.map(f => ({ fecha: new Date(f[0]), nombre: f[1], archivo: f[2], pasos: f[3] ? f[3].split(',') : [], total: f[4] }));
+}
+
+function procesar(filas) {
+  ESTADO = {};
+  NOMBRES = APRENDICES.slice();
+  TOTAL_ENVIOS = filas.length;
+  ULTIMO_ENVIO = null;
+  filas.forEach(f => {
+    if (NOMBRES.indexOf(f.nombre) < 0) NOMBRES.push(f.nombre);
+    const e = ESTADO[f.nombre] = ESTADO[f.nombre] || {};
+    const a = e[f.archivo] = e[f.archivo] || { hechos: new Set(), ultima: null, envios: 0, completo: false };
+    f.pasos.forEach(p => a.hechos.add(p));
+    // Completo "en su momento": marco todos los pasos de la version de la guia de ese envio (sin contar el checklist).
+    // Asi, si la guia se amplio despues, no se le quita a quien ya la habia terminado.
+    const hechosSinChecklist = f.pasos.filter(p => p !== 'checklist').length;
+    if (f.total > 1 && hechosSinChecklist >= f.total - 1) a.completo = true;
+    a.envios++;
+    if (!a.ultima || f.fecha > a.ultima) a.ultima = f.fecha;
+    if (!ULTIMO_ENVIO || f.fecha > ULTIMO_ENVIO) ULTIMO_ENVIO = f.fecha;
+  });
+}
+
+async function actualizarDatos(silencioso) {
+  const btn = document.getElementById('sidebarUpdateBtn');
+  if (btn) btn.disabled = true;
+  const fuente = document.getElementById('fuenteDatos');
+  const hora = document.getElementById('horaDatos');
+  try {
+    const filas = await cargarHoja();
+    procesar(filas);
+    fuente.textContent = 'Datos en vivo';
+    hora.textContent = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    procesar(filasRespaldo());
+    fuente.textContent = 'Datos de respaldo';
+    hora.textContent = RESPALDO.generado;
+  }
+  if (btn) btn.disabled = false;
+  renderTodo();
+}
+
+/* ==========================================================================
+   RENDER
+   ========================================================================== */
+function renderTodo() {
+  renderResumen();
+  renderMatriz();
+  renderRoster(document.getElementById('searchInput').value || '');
+  document.getElementById('badgeSesiones').textContent = SESIONES.length;
+  document.getElementById('badgeAprendices').textContent = NOMBRES.length;
+  document.getElementById('tituloCuenta').textContent = '(' + NOMBRES.length + ')';
+  refreshIcons();
+}
+
+function setRing(idRing, idPct, p) {
+  document.getElementById(idPct).textContent = p + '%';
+  document.getElementById(idRing).style.strokeDashoffset = 289 * (1 - p / 100);
+}
+
+function renderResumen() {
+  const guias = ITEMS.filter(i => i.tipo === 'guia'), ejer = ITEMS.filter(i => i.tipo === 'ejercicio');
+  const [gg, gm] = totalItem(guias, NOMBRES), [eg, em] = totalItem(ejer, NOMBRES);
+  const gp = pct(gg, gm), ep = pct(eg, em);
+  setRing('ringGuias', 'ringGuiasPct', gp);
+  setRing('ringEjer', 'ringEjerPct', ep);
+
+  const conEnvios = NOMBRES.filter(n => enviosAprendiz(n).n > 0).length;
+  // Sesion con menos avance en guias entre las que ya tienen algun envio
+  let peor = null, peorPct = 101;
+  SESIONES.forEach(s => {
+    const its = s.items.filter(i => i.tipo === 'guia');
+    const [a, b] = totalItem(its, NOMBRES);
+    if (a === 0) return;
+    const p = pct(a, b);
+    if (p < peorPct) { peorPct = p; peor = s; }
+  });
+  const ultima = SESIONES[SESIONES.length - 1];
+  const ultimaGuia = ultima.items.filter(i => i.tipo === 'guia')[0];
+  const enviaronUltima = ultimaGuia ? NOMBRES.filter(n => hechosItem(n, ultimaGuia) > 0).length : 0;
+
+  document.getElementById('kpiRow').innerHTML = `
+    <div class="kpi-card kpi-good">
+      <div class="kpi-icon-wrap"><i data-lucide="book-open-check"></i></div>
+      <div class="kpi-header">Pasos de guías</div>
+      <div class="kpi-number num" style="color:var(--good);">${gp}%</div>
+      <div class="kpi-footnote"><b>${gg}/${gm}</b> pasos completados por el grupo</div>
+    </div>
+    <div class="kpi-card kpi-warn">
+      <div class="kpi-icon-wrap"><i data-lucide="users"></i></div>
+      <div class="kpi-header">Aprendices con envíos</div>
+      <div class="kpi-number num" style="color:var(--accent-primary);">${conEnvios}/${NOMBRES.length}</div>
+      <div class="kpi-footnote"><b>${TOTAL_ENVIOS}</b> envíos · último ${fechaCorta(ULTIMO_ENVIO)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon-wrap"><i data-lucide="rocket"></i></div>
+      <div class="kpi-header">Última sesión (${ultima.etiqueta})</div>
+      <div class="kpi-number num">${enviaronUltima}/${NOMBRES.length}</div>
+      <div class="kpi-footnote">Ya enviaron avance de ${esc(ultima.nombre)}</div>
+    </div>
+    <div class="kpi-card kpi-bad">
+      <div class="kpi-icon-wrap"><i data-lucide="alert-triangle"></i></div>
+      <div class="kpi-header">Menor avance en guías</div>
+      <div class="kpi-number num" style="color:var(--bad);">${peor ? peorPct + '%' : '—'}</div>
+      <div class="kpi-footnote">${peor ? esc(peor.etiqueta + ' · ' + peor.nombre) : 'Sin envíos todavía'}</div>
+    </div>`;
+
+  renderSesiones();
+}
+
+function barraItem(it, rotuloVacio) {
+  if (!it) return `
+    <div class="bar-box" style="opacity:.55; cursor:default;">
+      <div class="bar-box-header"><span class="bar-box-title"><i data-lucide="minus"></i> ${rotuloVacio}</span><span class="bar-box-value" style="color:var(--text-faint)">—</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:0"></div></div>
+      <div class="bar-box-footer"><span>No tiene</span><span></span></div>
+    </div>`;
+  const [got, max] = totalItem([it], NOMBRES);
+  const p = pct(got, max);
+  const icono = it.tipo === 'ejercicio' ? 'pencil-ruler' : 'book-open';
+  return `
+    <div class="bar-box" data-item="${esc(it.archivo)}">
+      <div class="bar-box-header">
+        <span class="bar-box-title"><i data-lucide="${icono}"></i> ${esc(it.rotulo)}</span>
+        <span class="bar-box-value" style="color:${got === 0 ? 'var(--text-faint)' : colorForPct(p)}">${p}%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${p}%; background:${colorForPct(p)};"></div></div>
+      <div class="bar-box-footer">
+        <span>${completaronItem(it)} de ${NOMBRES.length} la completaron · ${it.pasos.length} pasos</span>
+        <span>Ver quién <i data-lucide="chevron-right"></i></span>
+      </div>
+    </div>`;
+}
+
+function renderSesiones() {
+  const cont = document.getElementById('listaSesiones');
+  const lista = SESIONES.filter(s => filtroSesiones === 'all' || s.grupo === filtroSesiones);
+  if (!lista.length) { cont.innerHTML = '<div style="padding:32px; text-align:center; color:var(--text-faint);">No hay sesiones para este filtro.</div>'; return; }
+  cont.innerHTML = lista.map(s => {
+    const g = s.items.filter(i => i.tipo === 'guia')[0];
+    const otro = s.items.filter(i => i !== g)[0];
+    return `
+      <div class="comp-item-card">
+        <div class="comp-item-top">
+          <div>
+            <span class="comp-code-badge">${esc(s.etiqueta)}</span>
+            <span class="comp-item-title">${esc(s.nombre)}</span>
+          </div>
+          <span class="comp-guide-tag">${esc(s.fase)}</span>
+        </div>
+        <div class="comp-dual-bars">
+          ${barraItem(g, 'Guía')}
+          ${barraItem(otro, 'Ejercicios')}
+        </div>
+      </div>`;
+  }).join('');
+  cont.querySelectorAll('[data-item]').forEach(el => el.addEventListener('click', () => abrirItem(el.getAttribute('data-item'))));
+  refreshIcons();
+}
+
+function claseCelda(p, hay) {
+  if (!hay) return 'mx-none';
+  if (p === 100) return 'mx-full';
+  if (p >= 50) return 'mx-mid';
+  return 'mx-low';
+}
+
+function renderMatriz() {
+  const tabla = document.getElementById('tablaMatriz');
+  let h = '<thead><tr><th class="mx-name">Aprendiz</th>';
+  SESIONES.forEach(s => { h += `<th class="mx-col" data-sesion="${esc(s.clave)}" title="${esc(s.etiqueta + ' · ' + s.nombre)}">${esc(s.etiqueta)}</th>`; });
+  h += '<th class="mx-col">Total</th></tr></thead><tbody>';
+  NOMBRES.forEach(n => {
+    h += `<tr><td class="mx-name" data-learner="${esc(n)}"><div class="learner-profile-cell"><div class="avatar-circle">${esc(iniciales(n))}</div><span class="learner-name-text">${esc(bonito(n))}</span></div></td>`;
+    SESIONES.forEach(s => {
+      const [a, b] = totalItem(s.items, [n]);
+      const p = pct(a, b);
+      h += `<td class="mx-cell ${claseCelda(p, a > 0)}" title="${esc(s.etiqueta + ': ' + a + '/' + b + ' pasos')}">${a > 0 ? p : ''}</td>`;
+    });
+    const [ta, tb] = totalAprendiz(n);
+    h += `<td class="mx-total num" style="color:${colorForPct(pct(ta, tb))}">${pct(ta, tb)}%</td></tr>`;
+  });
+  h += '</tbody>';
+  tabla.innerHTML = h;
+  tabla.querySelectorAll('[data-learner]').forEach(el => el.addEventListener('click', () => abrirAprendiz(el.getAttribute('data-learner'))));
+  tabla.querySelectorAll('[data-sesion]').forEach(el => el.addEventListener('click', () => abrirSesion(el.getAttribute('data-sesion'))));
+}
+
+function renderRoster(query) {
+  const tbody = document.querySelector('#rosterTable tbody');
+  const q = query.toLowerCase();
+  const lista = NOMBRES.filter(n => n.toLowerCase().includes(q));
+  tbody.innerHTML = lista.map((n, i) => {
+    const [ga, gb] = totalAprendiz(n, 'guia'), [ea, eb] = totalAprendiz(n, 'ejercicio');
+    const [ta, tb] = totalAprendiz(n);
+    const tp = pct(ta, tb);
+    const env = enviosAprendiz(n);
+    let pill;
+    if (env.n === 0) pill = '<span class="status-badge blocked"><i data-lucide="circle-slash"></i> Sin envíos</span>';
+    else if (tp === 100) pill = '<span class="status-badge complete"><i data-lucide="check-circle-2"></i> 100% Al Día</span>';
+    else if (tp < 50) pill = '<span class="status-badge blocked"><i data-lucide="alert-circle"></i> Requiere Atención</span>';
+    else pill = '<span class="status-badge attention"><i data-lucide="clock"></i> En Progreso</span>';
+    return `
+      <tr data-learner="${esc(n)}">
+        <td class="num col-nowrap" style="color:var(--text-faint); font-weight:700;">${i + 1}</td>
+        <td><div class="learner-profile-cell"><div class="avatar-circle">${esc(iniciales(n))}</div><span class="learner-name-text">${esc(bonito(n))}</span></div></td>
+        <td class="num col-nowrap" style="font-weight:700; text-align:center; color:${colorForPct(pct(ga, gb))};">${pct(ga, gb)}%</td>
+        <td class="num col-nowrap" style="font-weight:700; text-align:center; color:${colorForPct(pct(ea, eb))};">${pct(ea, eb)}%</td>
+        <td class="col-nowrap" style="font-size:12.5px; color:var(--text-muted);">${fechaCorta(env.ultima)}</td>
+        <td class="col-nowrap">${pill}</td>
+      </tr>`;
+  }).join('');
+  tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => abrirAprendiz(tr.getAttribute('data-learner'))));
+  refreshIcons();
+}
+
+/* ==========================================================================
+   MODALES
+   ========================================================================== */
+function actualizarBack() {
+  document.getElementById('modalBackBtn').style.display = historial.length ? 'inline-flex' : 'none';
+}
+function abrirModal(estado, titulo, sub, html) {
+  const abierto = document.getElementById('modalOverlay').classList.contains('open');
+  if (abierto && vistaModal) historial.push(vistaModal); else if (!abierto) historial = [];
+  vistaModal = estado;
+  actualizarBack();
+  document.getElementById('modalName').textContent = titulo;
+  document.getElementById('modalDoc').textContent = sub;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('modalBody').scrollTop = 0;
+  refreshIcons();
+}
+function volverModal() {
+  const prev = historial.pop();
+  if (!prev) return;
+  vistaModal = null;
+  const h = historial.slice();
+  if (prev.tipo === 'aprendiz') abrirAprendiz(prev.id, true); else if (prev.tipo === 'item') abrirItem(prev.id, true); else abrirSesion(prev.id, true);
+  historial = h;
+  actualizarBack();
+}
+function cerrarModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  historial = []; vistaModal = null;
+}
+
+function insigniaPaso(ok, texto) {
+  return `<span class="status-badge ${ok ? 'complete' : 'attention'}" style="font-size:11px; padding:3px 8px; border:1px solid var(--border);"><i data-lucide="${ok ? 'check-circle-2' : 'clock'}"></i> ${esc(texto)}</span>`;
+}
+
+function abrirAprendiz(nombre, atras) {
+  const [ta, tb] = totalAprendiz(nombre), [ga, gb] = totalAprendiz(nombre, 'guia'), [ea, eb] = totalAprendiz(nombre, 'ejercicio');
+  const env = enviosAprendiz(nombre);
+  let html = `
+    <div class="stat-cards-grid">
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="book-open-check"></i> Guías</div><div class="val num" style="color:${colorForPct(pct(ga, gb))}">${pct(ga, gb)}% (${ga}/${gb})</div></div>
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="pencil-ruler"></i> Ejercicios</div><div class="val num" style="color:${colorForPct(pct(ea, eb))}">${pct(ea, eb)}% (${ea}/${eb})</div></div>
+    </div>
+    <div class="modal-sub-title"><i data-lucide="list-checks"></i> Detalle por sesión · ${env.n} envíos · último ${fechaCorta(env.ultima)}</div>`;
+  SESIONES.forEach(s => {
+    const [a, b] = totalItem(s.items, [nombre]);
+    const p = pct(a, b);
+    const filas = s.items.map(it => {
+      const aItem = (ESTADO[nombre] || {})[it.archivo];
+      const badges = it.pasos.map(p2 => insigniaPaso(aItem && (aItem.completo || aItem.hechos.has(p2)), p2)).join(' ');
+      return `<div style="margin-top:8px;"><div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:5px;">${esc(it.rotulo)} · ${hechosItem(nombre, it)}/${it.pasos.length}</div><div style="display:flex; flex-wrap:wrap; gap:6px;">${badges}</div></div>`;
+    }).join('');
+    html += `
+      <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 16px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div><span class="rap-code">${esc(s.etiqueta)}</span><span style="font-weight:700; color:var(--text-main); font-size:14px; margin-left:6px;">${esc(s.nombre)}</span></div>
+          <span class="num" style="font-weight:700; font-size:13px; color:${a === 0 ? 'var(--text-faint)' : colorForPct(p)}">${a === 0 ? 'Sin envío' : p + '% (' + a + '/' + b + ')'}</span>
+        </div>
+        ${filas}
+      </div>`;
+  });
+  if (atras) { vistaModal = null; }
+  abrirModal({ tipo: 'aprendiz', id: nombre }, bonito(nombre), 'Expediente del aprendiz · Ficha 3229944', html);
+}
+
+function listaQuienFalta(items) {
+  const filas = NOMBRES.map(n => {
+    const [a, b] = totalItem(items, [n]);
+    let ultima = null;
+    items.forEach(it => { const x = (ESTADO[n] || {})[it.archivo]; if (x && (!ultima || x.ultima > ultima)) ultima = x.ultima; });
+    return { n, a, b, p: pct(a, b), ultima };
+  }).sort((x, y) => x.p - y.p || x.n.localeCompare(y.n));
+  return filas.map(f => `
+    <div style="display:flex; align-items:center; gap:12px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 14px; margin-bottom:8px; cursor:pointer;" data-learner-link="${esc(f.n)}">
+      <div class="avatar-circle">${esc(iniciales(f.n))}</div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-weight:700; font-size:13.5px; color:var(--text-main);">${esc(bonito(f.n))}</div>
+        <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${f.p}%; background:${colorForPct(f.p)};"></div></div>
+      </div>
+      <div style="text-align:right; white-space:nowrap;">
+        <div class="num" style="font-weight:700; font-size:13px; color:${f.a === 0 ? 'var(--text-faint)' : colorForPct(f.p)}">${f.a === 0 ? 'Sin envío' : f.p + '% · ' + f.a + '/' + f.b}</div>
+        <div style="font-size:11px; color:var(--text-faint);">${fechaCorta(f.ultima)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function enlazarLista() {
+  document.querySelectorAll('[data-learner-link]').forEach(el => el.addEventListener('click', () => abrirAprendiz(el.getAttribute('data-learner-link'))));
+}
+
+function abrirItem(archivo, atras) {
+  const it = ITEMS.filter(i => i.archivo === archivo)[0];
+  if (!it) return;
+  const [got, max] = totalItem([it], NOMBRES);
+  const html = `
+    <div class="stat-cards-grid">
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="gauge"></i> Avance del grupo</div><div class="val num" style="color:${colorForPct(pct(got, max))}">${pct(got, max)}%</div></div>
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="check-circle-2"></i> La completaron</div><div class="val num">${completaronItem(it)} de ${NOMBRES.length}</div></div>
+    </div>
+    <div class="modal-sub-title"><i data-lucide="list-checks"></i> ${esc(it.rotulo)} · ${it.pasos.length} pasos (de menor a mayor avance)</div>
+    ${listaQuienFalta([it])}`;
+  if (atras) vistaModal = null;
+  abrirModal({ tipo: 'item', id: archivo }, it.sesion.etiqueta + ' · ' + it.sesion.nombre, it.rotulo + ' · ' + it.archivo, html);
+  enlazarLista();
+}
+
+function abrirSesion(clave, atras) {
+  const s = SESIONES.filter(x => x.clave === clave)[0];
+  if (!s) return;
+  const [got, max] = totalItem(s.items, NOMBRES);
+  const html = `
+    <div class="stat-cards-grid">
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="gauge"></i> Avance del grupo</div><div class="val num" style="color:${colorForPct(pct(got, max))}">${pct(got, max)}%</div></div>
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="layers"></i> Material</div><div class="val num">${s.items.length} ${s.items.length === 1 ? 'archivo' : 'archivos'}</div></div>
+    </div>
+    <div class="modal-sub-title"><i data-lucide="list-checks"></i> Todos los pasos de la sesión (de menor a mayor avance)</div>
+    ${listaQuienFalta(s.items)}`;
+  if (atras) vistaModal = null;
+  abrirModal({ tipo: 'sesion', id: clave }, s.etiqueta + ' · ' + s.nombre, s.fase, html);
+  enlazarLista();
+}
+
+/* ==========================================================================
+   EVENTOS
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  procesar(filasRespaldo());
+  renderTodo();
+  actualizarDatos(true);
+
+  document.querySelectorAll('.nav-button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById('view-' + btn.getAttribute('data-view')).classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+      refreshIcons();
+    });
+  });
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('sidebarUpdateBtn').addEventListener('click', () => actualizarDatos(false));
+  document.querySelectorAll('#filtroSesiones .chip-btn').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#filtroSesiones .chip-btn').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      filtroSesiones = chip.getAttribute('data-filter');
+      renderSesiones();
+    });
+  });
+  document.getElementById('searchInput').addEventListener('input', e => renderRoster(e.target.value));
+  document.getElementById('modalClose').addEventListener('click', cerrarModal);
+  document.getElementById('modalBackBtn').addEventListener('click', volverModal);
+  document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') cerrarModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+});
+
+</script>
+</body>
+</html>
