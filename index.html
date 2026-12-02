@@ -1785,7 +1785,7 @@ function renderTodo() {
   renderResumen();
   renderMatriz();
   renderRoster(document.getElementById('searchInput').value || '');
-  document.getElementById('badgeSesiones').textContent = SESIONES.length;
+  document.getElementById('badgeSesiones').textContent = SESIONES.length + ' sesiones';
   document.getElementById('badgeAprendices').textContent = NOMBRES.length;
   document.getElementById('tituloCuenta').textContent = '(' + NOMBRES.length + ')';
   refreshIcons();
