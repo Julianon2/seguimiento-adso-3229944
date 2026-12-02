@@ -1438,6 +1438,8 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
 @media (max-width:768px){.main-wrapper,.view-section{min-width:0;}.bar-box-footer{flex-wrap:wrap;gap:2px 10px;}.filter-pills{flex-wrap:wrap;}.comp-item-top{flex-wrap:wrap;gap:8px;}.kpi-footnote{overflow-wrap:anywhere;}.mx-esq{min-width:150px;}}
 
 .mx-num{display:inline-block;min-width:18px;text-align:right;margin-right:0;font-size:12px;font-weight:700;color:#94a3b8;}
+
+#tablaJuicios .mx-hn{height:158px;}
 </style>
 </head>
 <body>
@@ -1474,6 +1476,11 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
         <i data-lucide="grid-3x3" class="nav-icon"></i>
         <span>Matriz</span>
         <span class="nav-badge" id="badgeSesiones">—</span>
+      </button>
+      <button class="nav-button" data-view="juicios">
+        <i data-lucide="graduation-cap" class="nav-icon"></i>
+        <span>Juicios evaluativos</span>
+        <span class="nav-badge" id="badgeJuicios">—</span>
       </button>
       <button class="nav-button" data-view="aprendices">
         <i data-lucide="users" class="nav-icon"></i>
@@ -1587,6 +1594,32 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
       </div>
     </section>
 
+    <!-- ================= JUICIOS VIEW ================= -->
+    <section class="view-section" id="view-juicios">
+      <div class="section-header-row" style="margin-bottom: 20px;">
+        <div>
+          <h2 class="section-title"><i data-lucide="graduation-cap"></i> Juicios Evaluativos · SOFIA Plus</h2>
+          <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
+            Carga el <b>Reporte de Juicios Evaluativos</b> que descargas de SOFIA Plus (.xls o .xlsx) y mira cuántos resultados de aprendizaje (RAP) lleva aprobados cada aprendiz.
+          </p>
+        </div>
+      </div>
+
+      <div class="upload-dropzone-box" id="juiciosDrop">
+        <div class="dropzone-icon" style="color:var(--accent-primary); background:var(--accent-soft);"><i data-lucide="file-spreadsheet"></i></div>
+        <div style="flex:1; min-width:0;">
+          <div class="dropzone-title" id="juiciosTitulo">Reporte de Juicios Evaluativos (.xls / .xlsx)</div>
+          <div class="dropzone-sub" id="juiciosEstado">Arrastra el archivo aquí o pulsa Seleccionar</div>
+        </div>
+        <input type="file" id="juiciosFile" accept=".xls,.xlsx" style="display:none;">
+        <button class="btn-dropzone-select" id="juiciosSeleccionar">Seleccionar</button>
+        <button class="btn-dropzone-select" id="juiciosQuitar" style="display:none;">Quitar</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-faint); margin:8px 2px 20px;">El archivo se lee en tu navegador y se guarda solo en este equipo: no se sube a ningún servidor ni queda publicado en la página.</p>
+
+      <div id="juiciosContenido"></div>
+    </section>
+
     <!-- ================= APRENDICES VIEW ================= -->
     <section class="view-section" id="view-aprendices">
       <div class="roster-controls">
@@ -1612,6 +1645,7 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
                 <th>Aprendiz</th>
                 <th style="width: 110px; text-align: center;">Guías</th>
                 <th style="width: 110px; text-align: center;">Ejercicios</th>
+                <th style="width: 110px; text-align: center;">Juicios</th>
                 <th style="width: 150px;">Último envío</th>
                 <th style="width: 180px;">Estado</th>
               </tr>
@@ -1624,6 +1658,7 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
 
     <footer class="footer-note">
       <b>Fuente:</b> hoja de cálculo "Progreso", alimentada por el botón <b>Enviar todo mi progreso</b> de cada guía. El avance es el que reporta cada aprendiz.<br>
+      <b>Juicios evaluativos:</b> salen del reporte de SOFIA Plus que cargues en la pestaña "Juicios evaluativos" (solo aprendices EN FORMACIÓN; la etapa práctica no se cuenta).<br>
       Se cuentan los pasos de cada guía y de cada ejercicio; el checklist final no suma. Si un aprendiz envía varias veces, se juntan los pasos de todos sus envíos. Si una guía se amplió después de que alguien ya la había terminado, se respeta su envío completo.
     </footer>
 
@@ -1648,6 +1683,9 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
     <div class="modal-body-content" id="modalBody"></div>
   </div>
 </div>
+
+<!-- SheetJS: lee el reporte .xls/.xlsx de SOFIA Plus en el navegador -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <script>
 /* ==========================================================================
@@ -1800,6 +1838,7 @@ async function actualizarDatos(silencioso) {
 function renderTodo() {
   renderResumen();
   renderMatriz();
+  renderJuicios();
   renderRoster(document.getElementById('searchInput').value || '');
   document.getElementById('badgeSesiones').textContent = SESIONES.length + ' sesiones';
   document.getElementById('badgeAprendices').textContent = NOMBRES.length;
@@ -1985,6 +2024,8 @@ function renderRoster(query) {
     const [ta, tb] = totalAprendiz(n);
     const tp = pct(ta, tb);
     const env = enviosAprendiz(n);
+    const tj = totalJuicios(n);
+    const celdaJuicios = tj ? `<span style="color:${colorForPct(pct(tj[0], tj[1]))};">${pct(tj[0], tj[1])}%</span>` : '<span style="color:var(--text-faint);">—</span>';
     let pill;
     if (env.n === 0) pill = '<span class="status-badge blocked"><i data-lucide="circle-slash"></i> Sin envíos</span>';
     else if (tp === 100) pill = '<span class="status-badge complete"><i data-lucide="check-circle-2"></i> 100% Al Día</span>';
@@ -1996,12 +2037,309 @@ function renderRoster(query) {
         <td><div class="learner-profile-cell"><div class="avatar-circle">${esc(iniciales(n))}</div><span class="learner-name-text">${esc(bonito(n))}</span></div></td>
         <td class="num col-nowrap" style="font-weight:700; text-align:center; color:${colorForPct(pct(ga, gb))};">${pct(ga, gb)}%</td>
         <td class="num col-nowrap" style="font-weight:700; text-align:center; color:${colorForPct(pct(ea, eb))};">${pct(ea, eb)}%</td>
+        <td class="num col-nowrap" style="font-weight:700; text-align:center;">${celdaJuicios}</td>
         <td class="col-nowrap" style="font-size:12.5px; color:var(--text-muted);">${fechaCorta(env.ultima)}</td>
         <td class="col-nowrap">${pill}</td>
       </tr>`;
   }).join('');
   tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => abrirAprendiz(tr.getAttribute('data-learner'))));
   refreshIcons();
+}
+
+/* ==========================================================================
+   JUICIOS EVALUATIVOS (reporte de SOFIA Plus cargado por el instructor)
+   ========================================================================== */
+const JUI_KEY = 'seg3229944_juicios_v1';
+const JUI_FICHA = '3229944';
+// Orden y nombre corto de las competencias (codigo SOFIA). Las que no estén aquí se agregan al final.
+const JUI_COMPS = [
+  ['38392', 'Establecer requisitos', 'tec'], ['38376', 'Evaluar requisitos', 'tec'], ['38362', 'Diseñar la solución', 'tec'],
+  ['38367', 'Propuesta técnica', 'tec'], ['38368', 'Desarrollar la solución', 'tec'], ['38356', 'Implementar la solución', 'tec'],
+  ['38369', 'Calidad del software', 'tec'], ['38199', 'Investigación formativa', 'tec'],
+  ['37371', 'Herramientas TIC', 'tra'], ['37714', 'Inglés', 'tra'], ['37799', 'Ambiente y SST', 'tra'], ['37800', 'Hábitos saludables', 'tra'],
+  ['37801', 'Ciencias naturales', 'tra'], ['37802', 'Comunicación', 'tra'], ['38558', 'Derechos del trabajo', 'tra'], ['38560', 'Matemáticas', 'tra'],
+  ['38561', 'Emprendimiento', 'tra'], ['36180', 'Cultura de paz', 'tra'], ['36182', 'Inducción', 'tra']
+];
+let JUI = null;        // { archivo, fechaReporte, cargado, comps:{codigo:nombre}, raps:[{c,n,t}], filas:[[nombreNorm, idxRap, ok]] }
+let JUI_DATOS = null;  // derivado: { orden:[{code,corto,nombre,tipo,total}], por:{NOMBRE:{code:{ok,total,raps:[{n,t,ok}]}}} }
+let ordenJuicios = 'az';
+
+function normNombre(n) { return String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
+
+function leerReporteSofia(wb, nombreArchivo) {
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+  const ih = rows.findIndex(r => r && String(r[4] || '').trim() === 'Estado' && /Juicio/i.test(String(r[7] || '')));
+  if (ih < 0) throw new Error('No parece un Reporte de Juicios Evaluativos de SOFIA Plus (no encuentro las columnas Estado y Juicio de Evaluación).');
+  const ficha = String((rows.find(r => r && /Ficha/i.test(String(r[0] || ''))) || [])[2] || '').trim();
+  if (ficha && ficha !== JUI_FICHA) throw new Error('Este reporte es de la ficha ' + ficha + ', no de la ' + JUI_FICHA + '.');
+  const fr = rows.find(r => r && /Fecha del Reporte/i.test(String(r[0] || '')));
+  const comps = {}, raps = [], idxRap = {}, filas = [];
+  rows.slice(ih + 1).forEach(r => {
+    if (!r || String(r[4] || '').trim() !== 'EN FORMACION') return;
+    const mc = /^(\d+)\s*-\s*(.*)$/.exec(String(r[5] || '').trim());
+    if (!mc || mc[1] === '2') return; // la etapa practica (codigo 2) no se cuenta
+    const mr = /^(\d+)\s*-\s*(\d{1,2})\s*-?\s*([\s\S]*)$/.exec(String(r[6] || '').trim());
+    if (!mr) return;
+    comps[mc[1]] = mc[2].trim();
+    if (!(mr[1] in idxRap)) { idxRap[mr[1]] = raps.length; raps.push({ c: mc[1], n: mr[2], t: mr[3].trim() }); }
+    filas.push([normNombre(String(r[2] || '') + ' ' + String(r[3] || '')), idxRap[mr[1]], String(r[7] || '').trim().toUpperCase() === 'APROBADO' ? 1 : 0]);
+  });
+  if (!filas.length) throw new Error('El reporte no trae aprendices EN FORMACIÓN con resultados de aprendizaje.');
+  return { archivo: nombreArchivo, fechaReporte: fr ? String(fr[2] || '') : '', cargado: new Date().toISOString(), comps, raps, filas };
+}
+
+function derivarJuicios() {
+  JUI_DATOS = null;
+  if (!JUI) return;
+  const conocidos = JUI_COMPS.map(c => c[0]);
+  const orden = [];
+  JUI_COMPS.forEach(c => { if (JUI.comps[c[0]]) orden.push({ code: c[0], corto: c[1], nombre: JUI.comps[c[0]], tipo: c[2] }); });
+  Object.keys(JUI.comps).filter(c => conocidos.indexOf(c) < 0).forEach(c => orden.push({ code: c, corto: JUI.comps[c].slice(0, 28), nombre: JUI.comps[c], tipo: 'tra' }));
+  const por = {};
+  JUI.filas.forEach(f => {
+    const rap = JUI.raps[f[1]];
+    const a = por[f[0]] = por[f[0]] || {};
+    const c = a[rap.c] = a[rap.c] || { ok: 0, total: 0, raps: [] };
+    c.total++; c.ok += f[2]; c.raps.push({ n: rap.n, t: rap.t, ok: f[2] === 1 });
+  });
+  Object.keys(por).forEach(n => Object.keys(por[n]).forEach(c => por[n][c].raps.sort((x, y) => x.n.localeCompare(y.n))));
+  orden.forEach(c => { c.total = (JUI.raps.filter(r => r.c === c.code)).length; });
+  JUI_DATOS = { orden, por };
+}
+
+function juiciosDe(nombre) { return JUI_DATOS ? (JUI_DATOS.por[normNombre(nombre)] || null) : null; }
+function totalJuicios(nombre) {
+  const d = juiciosDe(nombre);
+  if (!d) return null;
+  let ok = 0, total = 0;
+  JUI_DATOS.orden.forEach(c => { if (d[c.code]) { ok += d[c.code].ok; total += d[c.code].total; } });
+  return [ok, total];
+}
+
+function cargarJuiciosGuardados() {
+  try { const t = localStorage.getItem(JUI_KEY); if (t) JUI = JSON.parse(t); } catch (e) { JUI = null; }
+  derivarJuicios();
+}
+
+function textoEstadoJuicios(msg, esError) {
+  const el = document.getElementById('juiciosEstado');
+  el.textContent = msg;
+  el.style.color = esError ? 'var(--bad)' : '';
+}
+
+function procesarArchivoJuicios(file) {
+  if (!file) return;
+  if (!window.XLSX) { textoEstadoJuicios('No se pudo cargar el lector de Excel (revisa tu conexión a internet y recarga la página).', true); return; }
+  textoEstadoJuicios('Leyendo ' + file.name + '…', false);
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      JUI = leerReporteSofia(wb, file.name);
+      derivarJuicios();
+      try { localStorage.setItem(JUI_KEY, JSON.stringify(JUI)); } catch (err) { /* sin espacio: queda solo en memoria */ }
+      renderJuicios();
+      renderRoster(document.getElementById('searchInput').value || '');
+    } catch (err) {
+      textoEstadoJuicios(err.message || 'No se pudo leer el archivo.', true);
+    }
+  };
+  reader.onerror = () => textoEstadoJuicios('No se pudo leer el archivo.', true);
+  reader.readAsArrayBuffer(file);
+}
+
+function quitarJuicios() {
+  JUI = null; JUI_DATOS = null;
+  try { localStorage.removeItem(JUI_KEY); } catch (e) { /* nada */ }
+  renderJuicios();
+  renderRoster(document.getElementById('searchInput').value || '');
+}
+
+function estadoJuiciosAprendiz(ok, total) {
+  if (total && ok === total) return '<span class="status-badge complete"><i data-lucide="check-circle-2"></i> 100% Aprobado</span>';
+  const p = pct(ok, total);
+  if (p < 50) return '<span class="status-badge blocked"><i data-lucide="alert-circle"></i> Requiere Atención</span>';
+  return '<span class="status-badge attention"><i data-lucide="clock"></i> En Progreso</span>';
+}
+
+function renderJuicios() {
+  const cont = document.getElementById('juiciosContenido');
+  const drop = document.getElementById('juiciosDrop');
+  const badge = document.getElementById('badgeJuicios');
+  if (!JUI_DATOS) {
+    document.getElementById('juiciosTitulo').textContent = 'Reporte de Juicios Evaluativos (.xls / .xlsx)';
+    if (!document.getElementById('juiciosEstado').style.color) textoEstadoJuicios('Arrastra el archivo aquí o pulsa Seleccionar', false);
+    document.getElementById('juiciosQuitar').style.display = 'none';
+    document.getElementById('juiciosSeleccionar').textContent = 'Seleccionar';
+    drop.style.borderColor = '';
+    badge.textContent = '—';
+    cont.innerHTML = `
+      <div style="padding:40px 24px; text-align:center; color:var(--text-faint); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--bg-card);">
+        <div style="font-weight:700; color:var(--text-muted); font-size:14px;">Aún no hay juicios cargados</div>
+        <div style="font-size:13px; margin-top:6px;">En SOFIA Plus descarga el <b>Reporte de Juicios Evaluativos</b> de la ficha ${JUI_FICHA} y cárgalo arriba.</div>
+      </div>`;
+    refreshIcons();
+    return;
+  }
+  const orden = JUI_DATOS.orden;
+  const cuando = new Date(JUI.cargado).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('juiciosTitulo').textContent = JUI.archivo;
+  textoEstadoJuicios('Reporte del ' + (JUI.fechaReporte || '—') + ' · cargado el ' + cuando, false);
+  document.getElementById('juiciosQuitar').style.display = '';
+  document.getElementById('juiciosSeleccionar').textContent = 'Cambiar archivo';
+  drop.style.borderColor = 'var(--good)';
+
+  // Totales del grupo (solo los aprendices del panel)
+  const conDatos = NOMBRES.filter(n => juiciosDe(n));
+  let gOk = 0, gTot = 0, alDia = 0;
+  conDatos.forEach(n => { const [a, b] = totalJuicios(n); gOk += a; gTot += b; if (b && a === b) alDia++; });
+  const porComp = orden.map(c => {
+    let ok = 0, tot = 0;
+    conDatos.forEach(n => { const x = juiciosDe(n)[c.code]; if (x) { ok += x.ok; tot += x.total; } });
+    return { c, ok, tot, p: pct(ok, tot) };
+  });
+  const cerradas = porComp.filter(x => x.tot > 0 && x.ok === x.tot).length;
+  const menor = porComp.filter(x => x.tot > 0).sort((a, b) => a.p - b.p)[0];
+  badge.textContent = pct(gOk, gTot) + '%';
+  const sinDatos = NOMBRES.filter(n => !juiciosDe(n));
+
+  let h = `
+    <div class="kpi-grid" style="margin-bottom:22px;">
+      <div class="kpi-card kpi-good">
+        <div class="kpi-icon-wrap"><i data-lucide="badge-check"></i></div>
+        <div class="kpi-header">RAP aprobados</div>
+        <div class="kpi-number num" style="color:var(--good);">${pct(gOk, gTot)}%</div>
+        <div class="kpi-footnote"><b>${gOk}/${gTot}</b> resultados de aprendizaje del grupo</div>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <div class="kpi-icon-wrap"><i data-lucide="users"></i></div>
+        <div class="kpi-header">Aprendices al 100%</div>
+        <div class="kpi-number num" style="color:var(--accent-primary);">${alDia}/${conDatos.length}</div>
+        <div class="kpi-footnote">Con todos los RAP evaluados aprobados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon-wrap"><i data-lucide="library"></i></div>
+        <div class="kpi-header">Competencias cerradas</div>
+        <div class="kpi-number num">${cerradas}/${orden.length}</div>
+        <div class="kpi-footnote">Todo el grupo con todos los RAP aprobados</div>
+      </div>
+      <div class="kpi-card kpi-bad">
+        <div class="kpi-icon-wrap"><i data-lucide="alert-triangle"></i></div>
+        <div class="kpi-header">Menor avance</div>
+        <div class="kpi-number num" style="color:var(--bad);">${menor ? menor.p + '%' : '—'}</div>
+        <div class="kpi-footnote">${menor ? esc(menor.c.corto) : '—'}</div>
+      </div>
+    </div>`;
+  if (sinDatos.length) h += `<div style="margin:0 0 16px; padding:10px 14px; border-radius:12px; background:var(--warn-soft, #fef3c7); color:#92400e; font-size:12.5px; font-weight:600;">Sin juicios en el reporte (no están EN FORMACIÓN o el nombre no coincide): ${sinDatos.map(n => esc(bonito(n))).join(', ')}.</div>`;
+
+  h += `
+    <div class="section-header-row" style="margin-bottom:14px;">
+      <h2 class="section-title"><i data-lucide="grid-3x3"></i> Avance por aprendiz y competencia</h2>
+      <div class="filter-pills" id="ordenJuicios">
+        <button class="chip-btn ${ordenJuicios === 'az' ? 'active' : ''}" data-orden="az">A–Z</button>
+        <button class="chip-btn ${ordenJuicios === 'menor' ? 'active' : ''}" data-orden="menor">Menor avance primero</button>
+        <button class="chip-btn ${ordenJuicios === 'mayor' ? 'active' : ''}" data-orden="mayor">Mayor avance primero</button>
+      </div>
+    </div>
+    <div class="mx-leyenda">
+      <span><i class="mx-grad"></i> Menos RAP aprobados → más</span>
+      <span><i class="mx-dot mx-full"></i> Competencia completa</span>
+      <span style="color:var(--text-faint);">Cada celda: RAP aprobados / RAP de la competencia. Clic en un nombre o en una competencia para ver el detalle.</span>
+    </div>
+    <div class="table-card"><div class="table-responsive"><table class="roster-table mx-table" id="tablaJuicios"></table></div></div>`;
+  cont.innerHTML = h;
+
+  document.querySelectorAll('#ordenJuicios .chip-btn').forEach(chip => chip.addEventListener('click', () => { ordenJuicios = chip.getAttribute('data-orden'); renderJuicios(); }));
+  const tabla = document.getElementById('tablaJuicios');
+  const tot = n => { const t = totalJuicios(n); return t ? pct(t[0], t[1]) : -1; };
+  const lista = conDatos.slice();
+  if (ordenJuicios === 'az') lista.sort((x, y) => x.localeCompare(y));
+  else if (ordenJuicios === 'menor') lista.sort((x, y) => tot(x) - tot(y) || x.localeCompare(y));
+  else lista.sort((x, y) => tot(y) - tot(x) || x.localeCompare(y));
+  const nTec = orden.filter(c => c.tipo === 'tec').length, nTra = orden.length - nTec;
+  let t = `<thead><tr class="mx-fila-grupos"><th class="mx-name mx-esq" rowspan="2">Aprendiz</th>`;
+  if (nTec) t += `<th class="mx-grupo mx-g-fund" colspan="${nTec}">Técnicas</th>`;
+  if (nTra) t += `<th class="mx-grupo mx-g-migr${nTec ? ' mx-sep' : ''}" colspan="${nTra}">Transversales</th>`;
+  t += `<th class="mx-grupo mx-esq-der" rowspan="2">Total</th></tr><tr>`;
+  orden.forEach((c, i) => {
+    t += `<th class="mx-col${i === nTec && nTec ? ' mx-sep' : ''}" data-comp="${esc(c.code)}" title="${esc(c.code + ' · ' + c.nombre)}"><div class="mx-h"><b>${esc(c.code.slice(-3))}</b><span class="mx-hn">${esc(c.corto)}</span></div></th>`;
+  });
+  t += '</tr></thead><tbody>';
+  lista.forEach((n, pos) => {
+    const d = juiciosDe(n);
+    t += `<tr><td class="mx-name mx-esq" data-learner="${esc(n)}" title="${esc(bonito(n))}"><div class="learner-profile-cell"><span class="mx-num num">${pos + 1}</span><div class="avatar-circle">${esc(iniciales(n))}</div><span class="learner-name-text">${esc(nombreCorto(n))}</span></div></td>`;
+    orden.forEach((c, i) => {
+      const x = d[c.code];
+      const p = x ? pct(x.ok, x.total) : 0;
+      t += `<td class="mx-td${i === nTec && nTec ? ' mx-sep' : ''}" title="${esc(bonito(n) + ' · ' + c.corto + ': ' + (x ? x.ok + '/' + x.total + ' RAP aprobados' : 'sin dato'))}"><div class="mx-pill" style="${estiloCelda(p, !!x)}">${x ? x.ok + '/' + x.total : ''}</div></td>`;
+    });
+    const [a, b] = totalJuicios(n);
+    const tp = pct(a, b);
+    t += `<td class="mx-total mx-esq-der"><div class="num" style="color:${colorForPct(tp)}">${tp}%</div><div class="mx-mini"><div style="width:${tp}%; background:${colorForPct(tp)};"></div></div></td></tr>`;
+  });
+  t += '</tbody><tfoot><tr><td class="mx-name mx-esq" style="cursor:default;"><span class="learner-name-text" style="font-weight:800;">Promedio del grupo</span></td>';
+  porComp.forEach((x, i) => { t += `<td class="mx-td${i === nTec && nTec ? ' mx-sep' : ''}"><div class="mx-pill mx-prom" style="${estiloCelda(x.p, x.tot > 0)}">${x.p}</div></td>`; });
+  t += `<td class="mx-total mx-esq-der"><div class="num" style="color:${colorForPct(pct(gOk, gTot))}">${pct(gOk, gTot)}%</div></td></tr></tfoot>`;
+  tabla.innerHTML = t;
+  tabla.querySelectorAll('[data-learner]').forEach(el => el.addEventListener('click', () => abrirAprendiz(el.getAttribute('data-learner'))));
+  tabla.querySelectorAll('[data-comp]').forEach(el => el.addEventListener('click', () => abrirCompetencia(el.getAttribute('data-comp'))));
+  refreshIcons();
+}
+
+function bloqueJuiciosAprendiz(nombre) {
+  const d = juiciosDe(nombre);
+  if (!JUI_DATOS) return '';
+  if (!d) return `<div class="modal-sub-title"><i data-lucide="graduation-cap"></i> Juicios evaluativos</div><div style="padding:12px 14px; margin-bottom:18px; border:1px solid var(--border); border-radius:var(--radius-md); color:var(--text-faint); font-size:13px;">Este aprendiz no aparece EN FORMACIÓN en el reporte cargado.</div>`;
+  const [a, b] = totalJuicios(nombre);
+  let h = `<div class="modal-sub-title"><i data-lucide="graduation-cap"></i> Juicios evaluativos · ${a}/${b} RAP aprobados (${pct(a, b)}%)</div>`;
+  JUI_DATOS.orden.forEach(c => {
+    const x = d[c.code];
+    if (!x) return;
+    const p = pct(x.ok, x.total);
+    const raps = x.raps.map(r => `<div style="display:flex; gap:8px; align-items:flex-start; font-size:12px; margin-top:5px;"><i data-lucide="${r.ok ? 'check-circle-2' : 'clock'}" style="width:14px; height:14px; flex-shrink:0; margin-top:1px; color:${r.ok ? 'var(--good)' : 'var(--text-faint)'};"></i><span class="rap-code" style="font-size:11px;">${esc(r.n)}</span><span style="color:${r.ok ? 'var(--text-main)' : 'var(--text-muted)'};">${esc(r.t.toLowerCase().replace(/^./, m => m.toUpperCase()))}</span></div>`).join('');
+    h += `
+      <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px 16px; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div><span class="rap-code">${esc(c.code)}</span><span style="font-weight:700; color:var(--text-main); font-size:13.5px; margin-left:6px;">${esc(c.corto)}</span></div>
+          <span class="num" style="font-weight:700; font-size:13px; color:${colorForPct(p)}">${x.ok}/${x.total} RAP</span>
+        </div>
+        ${raps}
+      </div>`;
+  });
+  return h + '<div style="height:14px;"></div>';
+}
+
+function abrirCompetencia(code, atras) {
+  if (!JUI_DATOS) return;
+  const c = JUI_DATOS.orden.filter(x => x.code === code)[0];
+  if (!c) return;
+  const filas = NOMBRES.filter(n => juiciosDe(n)).map(n => {
+    const x = juiciosDe(n)[code] || { ok: 0, total: c.total };
+    return { n, ok: x.ok, total: x.total, p: pct(x.ok, x.total) };
+  }).sort((x, y) => x.p - y.p || x.n.localeCompare(y.n));
+  const sOk = filas.reduce((s, f) => s + f.ok, 0), sTot = filas.reduce((s, f) => s + f.total, 0);
+  const completos = filas.filter(f => f.total && f.ok === f.total).length;
+  const raps = JUI.raps.filter(r => r.c === code).sort((x, y) => x.n.localeCompare(y.n));
+  const html = `
+    <div class="stat-cards-grid">
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="gauge"></i> Avance del grupo</div><div class="val num" style="color:${colorForPct(pct(sOk, sTot))}">${pct(sOk, sTot)}%</div></div>
+      <div class="modal-stat-box"><div class="lbl"><i data-lucide="check-circle-2"></i> La completaron</div><div class="val num">${completos} de ${filas.length}</div></div>
+    </div>
+    <div class="modal-sub-title"><i data-lucide="list-checks"></i> ${raps.length} resultados de aprendizaje</div>
+    ${raps.map(r => `<div style="display:flex; gap:8px; align-items:flex-start; font-size:12.5px; margin-bottom:6px;"><span class="rap-code" style="font-size:11px;">${esc(r.n)}</span><span style="color:var(--text-muted);">${esc(r.t.toLowerCase().replace(/^./, m => m.toUpperCase()))}</span></div>`).join('')}
+    <div class="modal-sub-title" style="margin-top:22px;"><i data-lucide="users"></i> Aprendices (de menor a mayor avance)</div>
+    ${filas.map(f => `
+    <div style="display:flex; align-items:center; gap:12px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 14px; margin-bottom:8px; cursor:pointer;" data-learner-link="${esc(f.n)}">
+      <div class="avatar-circle">${esc(iniciales(f.n))}</div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-weight:700; font-size:13.5px; color:var(--text-main);">${esc(bonito(f.n))}</div>
+        <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${f.p}%; background:${colorForPct(f.p)};"></div></div>
+      </div>
+      <div class="num" style="font-weight:700; font-size:13px; white-space:nowrap; color:${colorForPct(f.p)}">${f.ok}/${f.total} RAP</div>
+    </div>`).join('')}`;
+  if (atras) vistaModal = null;
+  abrirModal({ tipo: 'comp', id: code }, c.corto, c.code + ' · ' + c.nombre, html);
+  enlazarLista();
 }
 
 /* ==========================================================================
@@ -2027,7 +2365,7 @@ function volverModal() {
   if (!prev) return;
   vistaModal = null;
   const h = historial.slice();
-  if (prev.tipo === 'aprendiz') abrirAprendiz(prev.id, true); else if (prev.tipo === 'item') abrirItem(prev.id, true); else abrirSesion(prev.id, true);
+  if (prev.tipo === 'aprendiz') abrirAprendiz(prev.id, true); else if (prev.tipo === 'item') abrirItem(prev.id, true); else if (prev.tipo === 'comp') abrirCompetencia(prev.id, true); else abrirSesion(prev.id, true);
   historial = h;
   actualizarBack();
 }
@@ -2048,6 +2386,7 @@ function abrirAprendiz(nombre, atras) {
       <div class="modal-stat-box"><div class="lbl"><i data-lucide="book-open-check"></i> Guías</div><div class="val num" style="color:${colorForPct(pct(ga, gb))}">${pct(ga, gb)}% (${ga}/${gb})</div></div>
       <div class="modal-stat-box"><div class="lbl"><i data-lucide="pencil-ruler"></i> Ejercicios</div><div class="val num" style="color:${colorForPct(pct(ea, eb))}">${pct(ea, eb)}% (${ea}/${eb})</div></div>
     </div>
+    ${bloqueJuiciosAprendiz(nombre)}
     <div class="modal-sub-title"><i data-lucide="list-checks"></i> Detalle por sesión · ${env.n} envíos · último ${fechaCorta(env.ultima)}</div>`;
   SESIONES.forEach(s => {
     const [a, b] = totalItem(s.items, [nombre]);
@@ -2131,6 +2470,14 @@ function abrirSesion(clave, atras) {
    EVENTOS
    ========================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
+  cargarJuiciosGuardados();
+  const drop = document.getElementById('juiciosDrop'), inp = document.getElementById('juiciosFile');
+  document.getElementById('juiciosSeleccionar').addEventListener('click', () => inp.click());
+  document.getElementById('juiciosQuitar').addEventListener('click', quitarJuicios);
+  inp.addEventListener('change', () => { procesarArchivoJuicios(inp.files[0]); inp.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dragover'); }));
+  drop.addEventListener('drop', e => procesarArchivoJuicios(e.dataTransfer.files[0]));
   procesar(filasRespaldo());
   renderTodo();
   actualizarDatos(true);
