@@ -1385,15 +1385,43 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
 }
 
 /* ===== Matriz de avance (ficha 3229944) ===== */
-.mx-table th.mx-col{text-align:center;cursor:pointer;padding:10px 6px;font-size:11px;min-width:40px;}
-.mx-table th.mx-name,.mx-table td.mx-name{position:sticky;left:0;background:#fff;z-index:2;min-width:230px;cursor:pointer;}
-.mx-cell{text-align:center;font-weight:700;font-size:11px;padding:0;height:34px;border:2px solid #fff;border-radius:6px;}
-.mx-full{background:#d1fae5;color:#065f46;}.mx-mid{background:#fef3c7;color:#92400e;}.mx-low{background:#fee2e2;color:#991b1b;}.mx-none{background:#f1f5f9;color:#94a3b8;}
-.mx-total{text-align:center;font-weight:800;}
-.mx-leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);align-items:center;}
-.mx-dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
-@media (max-width:768px){.main-wrapper,.view-section{min-width:0;}.bar-box-footer{flex-wrap:wrap;gap:2px 10px;}.filter-pills{flex-wrap:wrap;}.comp-item-top{flex-wrap:wrap;gap:8px;}.kpi-footnote{overflow-wrap:anywhere;}}
-.mx-dot.mx-full{background:#10b981;}.mx-dot.mx-mid{background:#f59e0b;}.mx-dot.mx-low{background:#ef4444;}.mx-dot.mx-none{background:#cbd5e1;}
+#view-matriz .table-responsive{max-height:74vh;overflow:auto;}
+.mx-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;}
+.mx-table th,.mx-table td{padding:0;}
+.mx-table thead th{position:sticky;background:#fff;z-index:3;}
+.mx-fila-grupos th{top:0;height:30px;font-size:10px;letter-spacing:.6px;text-transform:uppercase;font-weight:800;text-align:center;color:#475569;border-bottom:1px solid #e2e8f0;}
+.mx-table thead tr:nth-child(2) th{top:30px;vertical-align:bottom;border-bottom:2px solid #e2e8f0;}
+.mx-g-fund{background:rgba(2,132,199,.09) !important;color:#075985 !important;}
+.mx-g-migr{background:rgba(57,169,0,.10) !important;color:#2f7a00 !important;}
+.mx-g-extra{background:rgba(255,107,0,.10) !important;color:#c2410c !important;font-size:9px !important;}
+.mx-col{min-width:44px;width:44px;cursor:pointer;text-align:center;}
+.mx-col:hover{background:#f1f5f9 !important;}
+.mx-h{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px 2px 8px;}
+.mx-h b{font-family:'Syne',sans-serif;font-size:12px;color:#0f172a;}
+.mx-hn{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:600;color:#64748b;height:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mx-sep{border-left:2px solid #e2e8f0;}
+.mx-esq{position:sticky;left:0;z-index:4;background:#fff;min-width:200px;border-right:1px solid #e2e8f0;}
+.mx-table thead .mx-esq{z-index:6;vertical-align:middle;padding-left:18px;text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#64748b;}
+.mx-esq-der{position:sticky;right:0;z-index:4;background:#fff;min-width:78px;border-left:1px solid #e2e8f0;}
+.mx-table thead .mx-esq-der{z-index:6;vertical-align:middle;}
+.mx-name{cursor:pointer;}
+.mx-table tbody td.mx-name{padding:9px 14px;}
+.mx-table tbody tr:hover td.mx-esq,.mx-table tbody tr:hover td.mx-esq-der{background:#f8fafc;}
+.mx-td{padding:3px !important;text-align:center;}
+.mx-pill{height:34px;min-width:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11.5px;font-family:'Inter',sans-serif;transition:transform .12s ease, box-shadow .12s ease;}
+.mx-table tbody tr:hover .mx-pill{box-shadow:0 0 0 2px rgba(15,23,42,.14);}
+.mx-pill:hover{transform:scale(1.08);}
+.mx-total{text-align:center;padding:6px 8px !important;font-weight:800;}
+.mx-mini{height:5px;background:#e2e8f0;border-radius:99px;margin-top:5px;overflow:hidden;}
+.mx-mini div{height:100%;border-radius:99px;}
+.mx-table tfoot td{background:#f8fafc;border-top:2px solid #e2e8f0;padding-top:6px;padding-bottom:6px;position:sticky;bottom:0;z-index:2;}
+.mx-table tfoot td.mx-esq,.mx-table tfoot td.mx-esq-der{z-index:5;background:#f8fafc;}
+.mx-prom{opacity:.92;}
+.mx-leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);align-items:center;margin:0 0 14px;}
+.mx-dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px;}
+.mx-dot.mx-full{background:#10b981;}.mx-dot.mx-none{background:#cbd5e1;}
+.mx-grad{display:inline-block;width:46px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:linear-gradient(90deg,hsl(0 80% 86%),hsl(58 80% 86%),hsl(115 80% 86%));}
+@media (max-width:768px){.main-wrapper,.view-section{min-width:0;}.bar-box-footer{flex-wrap:wrap;gap:2px 10px;}.filter-pills{flex-wrap:wrap;}.comp-item-top{flex-wrap:wrap;gap:8px;}.kpi-footnote{overflow-wrap:anywhere;}.mx-esq{min-width:150px;}}
 </style>
 </head>
 <body>
@@ -1524,12 +1552,17 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
             Cada celda es el porcentaje de pasos completados en esa sesión (guía y ejercicios juntos). Clic en un nombre para ver su expediente o en una sesión para ver quién falta.
           </p>
         </div>
-        <div class="mx-leyenda">
-          <span><i class="mx-dot mx-full"></i> 100%</span>
-          <span><i class="mx-dot mx-mid"></i> 50–99%</span>
-          <span><i class="mx-dot mx-low"></i> 1–49%</span>
-          <span><i class="mx-dot mx-none"></i> Sin envío</span>
+        <div class="filter-pills" id="ordenMatriz">
+          <button class="chip-btn active" data-orden="az">A–Z</button>
+          <button class="chip-btn" data-orden="menor">Menor avance primero</button>
+          <button class="chip-btn" data-orden="mayor">Mayor avance primero</button>
         </div>
+      </div>
+      <div class="mx-leyenda">
+        <span><i class="mx-grad"></i> Menos avance → más avance</span>
+        <span><i class="mx-dot mx-full"></i> 100% completo</span>
+        <span><i class="mx-dot mx-none"></i> Sin envío</span>
+        <span style="color:var(--text-faint);">Los números son el % de pasos de cada sesión</span>
       </div>
       <div class="table-card">
         <div class="table-responsive">
@@ -1863,29 +1896,65 @@ function renderSesiones() {
   refreshIcons();
 }
 
-function claseCelda(p, hay) {
-  if (!hay) return 'mx-none';
-  if (p === 100) return 'mx-full';
-  if (p >= 50) return 'mx-mid';
-  return 'mx-low';
+let ordenMatriz = 'az';
+
+function nombreCorto(n) {
+  const p = bonito(n).split(' ');
+  return p.length >= 4 ? p[0] + ' ' + p[2] : p.slice(0, 2).join(' ');
+}
+
+// Color en gradiente: 0% rojo -> 100% verde. Sin envio: gris.
+function estiloCelda(p, hay) {
+  if (!hay) return 'background:#f1f5f9;color:#94a3b8;';
+  if (p === 100) return 'background:#10b981;color:#fff;';
+  const h = Math.round(p * 1.15);
+  return `background:hsl(${h} 80% 90%);color:hsl(${h} 70% 24%);`;
 }
 
 function renderMatriz() {
   const tabla = document.getElementById('tablaMatriz');
-  let h = '<thead><tr><th class="mx-name">Aprendiz</th>';
-  SESIONES.forEach(s => { h += `<th class="mx-col" data-sesion="${esc(s.clave)}" title="${esc(s.etiqueta + ' · ' + s.nombre)}">${esc(s.etiqueta)}</th>`; });
-  h += '<th class="mx-col">Total</th></tr></thead><tbody>';
-  NOMBRES.forEach(n => {
-    h += `<tr><td class="mx-name" data-learner="${esc(n)}"><div class="learner-profile-cell"><div class="avatar-circle">${esc(iniciales(n))}</div><span class="learner-name-text">${esc(bonito(n))}</span></div></td>`;
-    SESIONES.forEach(s => {
+  // Orden de las filas
+  const total = n => { const [a, b] = totalAprendiz(n); return pct(a, b); };
+  let lista = NOMBRES.slice();
+  if (ordenMatriz === 'az') lista.sort((x, y) => x.localeCompare(y));
+  else if (ordenMatriz === 'menor') lista.sort((x, y) => total(x) - total(y) || x.localeCompare(y));
+  else lista.sort((x, y) => total(y) - total(x) || x.localeCompare(y));
+
+  // Grupos contiguos de sesiones para la fila superior del encabezado
+  const rotuloGrupo = { fund: 'Fundamentos · S19–S26', migr: 'Migración de TechStore', extra: 'Extra' };
+  const grupos = [];
+  SESIONES.forEach(s => {
+    const ult = grupos[grupos.length - 1];
+    if (ult && ult.grupo === s.grupo) ult.n++; else grupos.push({ grupo: s.grupo, n: 1 });
+  });
+  const primeraDeGrupo = {};
+  let idx = 0;
+  grupos.forEach(g => { primeraDeGrupo[idx] = true; idx += g.n; });
+
+  let h = '<thead><tr class="mx-fila-grupos"><th class="mx-name mx-esq" rowspan="2">Aprendiz</th>';
+  grupos.forEach(g => { h += `<th class="mx-grupo mx-g-${g.grupo}" colspan="${g.n}">${g.n > 1 ? rotuloGrupo[g.grupo] : (g.grupo === 'extra' ? 'Extra' : '')}</th>`; });
+  h += '<th class="mx-grupo mx-esq-der" rowspan="2">Total</th></tr><tr>';
+  SESIONES.forEach((s, i) => {
+    h += `<th class="mx-col${primeraDeGrupo[i] ? ' mx-sep' : ''}" data-sesion="${esc(s.clave)}" title="${esc(s.etiqueta + ' · ' + s.nombre)}"><div class="mx-h"><b>${esc(s.etiqueta)}</b><span class="mx-hn">${esc(s.nombre)}</span></div></th>`;
+  });
+  h += '</tr></thead><tbody>';
+  lista.forEach(n => {
+    h += `<tr><td class="mx-name mx-esq" data-learner="${esc(n)}" title="${esc(bonito(n))}"><div class="learner-profile-cell"><div class="avatar-circle">${esc(iniciales(n))}</div><span class="learner-name-text">${esc(nombreCorto(n))}</span></div></td>`;
+    SESIONES.forEach((s, i) => {
       const [a, b] = totalItem(s.items, [n]);
       const p = pct(a, b);
-      h += `<td class="mx-cell ${claseCelda(p, a > 0)}" title="${esc(s.etiqueta + ': ' + a + '/' + b + ' pasos')}">${a > 0 ? p : ''}</td>`;
+      h += `<td class="mx-td${primeraDeGrupo[i] ? ' mx-sep' : ''}" title="${esc(bonito(n) + ' · ' + s.etiqueta + ': ' + (a > 0 ? a + '/' + b + ' pasos' : 'sin envío'))}"><div class="mx-pill" style="${estiloCelda(p, a > 0)}">${a > 0 ? p : ''}</div></td>`;
     });
-    const [ta, tb] = totalAprendiz(n);
-    h += `<td class="mx-total num" style="color:${colorForPct(pct(ta, tb))}">${pct(ta, tb)}%</td></tr>`;
+    const tp = total(n);
+    h += `<td class="mx-total mx-esq-der"><div class="num" style="color:${colorForPct(tp)}">${tp}%</div><div class="mx-mini"><div style="width:${tp}%; background:${colorForPct(tp)};"></div></div></td></tr>`;
   });
-  h += '</tbody>';
+  h += '</tbody><tfoot><tr><td class="mx-name mx-esq" style="cursor:default;"><span class="learner-name-text" style="font-weight:800;">Promedio del grupo</span></td>';
+  SESIONES.forEach((s, i) => {
+    const [a, b] = totalItem(s.items, NOMBRES);
+    h += `<td class="mx-td${primeraDeGrupo[i] ? ' mx-sep' : ''}"><div class="mx-pill mx-prom" style="${estiloCelda(pct(a, b), a > 0)}">${pct(a, b)}</div></td>`;
+  });
+  const [ga, gb] = totalItem(ITEMS, NOMBRES);
+  h += `<td class="mx-total mx-esq-der"><div class="num" style="color:${colorForPct(pct(ga, gb))}">${pct(ga, gb)}%</div></td></tr></tfoot>`;
   tabla.innerHTML = h;
   tabla.querySelectorAll('[data-learner]').forEach(el => el.addEventListener('click', () => abrirAprendiz(el.getAttribute('data-learner'))));
   tabla.querySelectorAll('[data-sesion]').forEach(el => el.addEventListener('click', () => abrirSesion(el.getAttribute('data-sesion'))));
@@ -2068,6 +2137,14 @@ document.addEventListener('DOMContentLoaded', () => {
       chip.classList.add('active');
       filtroSesiones = chip.getAttribute('data-filter');
       renderSesiones();
+    });
+  });
+  document.querySelectorAll('#ordenMatriz .chip-btn').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#ordenMatriz .chip-btn').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      ordenMatriz = chip.getAttribute('data-orden');
+      renderMatriz();
     });
   });
   document.getElementById('searchInput').addEventListener('input', e => renderRoster(e.target.value));
