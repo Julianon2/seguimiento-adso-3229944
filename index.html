@@ -1385,38 +1385,52 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
 }
 
 /* ===== Matriz de avance (ficha 3229944) ===== */
-#view-matriz .table-responsive{max-height:74vh;overflow:auto;}
+#view-matriz .table-responsive{overflow-x:auto;overflow-y:visible;}
 .mx-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;}
 .mx-table th,.mx-table td{padding:0;}
-.mx-table thead th{position:sticky;background:#fff;z-index:3;}
-.mx-fila-grupos th{top:0;height:30px;font-size:10px;letter-spacing:.6px;text-transform:uppercase;font-weight:800;text-align:center;color:#475569;border-bottom:1px solid #e2e8f0;}
-.mx-table thead tr:nth-child(2) th{top:30px;vertical-align:bottom;border-bottom:2px solid #e2e8f0;}
-.mx-g-fund{background:rgba(2,132,199,.09) !important;color:#075985 !important;}
-.mx-g-migr{background:rgba(57,169,0,.10) !important;color:#2f7a00 !important;}
-.mx-g-extra{background:rgba(255,107,0,.10) !important;color:#c2410c !important;font-size:9px !important;}
-.mx-col{min-width:44px;width:44px;cursor:pointer;text-align:center;}
+.mx-table thead th{background:#fff;}
+
+/* Fila de bloques (Fundamentos / Migracion / Extra) */
+.mx-fila-grupos th{height:30px;font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:800;text-align:center;border-bottom:0;}
+.mx-g-fund{background:#e3f0f8 !important;color:#075985 !important;}
+.mx-g-migr{background:#e6f3dc !important;color:#2f7a00 !important;}
+.mx-g-extra{background:#fde9da !important;color:#c2410c !important;font-size:9px !important;letter-spacing:.3px !important;}
+.mx-fila-grupos th.mx-esq-der,.mx-fila-grupos th.mx-esq{background:#fff !important;}
+
+/* Encabezado de cada sesion */
+.mx-table thead tr:nth-child(2) th{vertical-align:bottom;border-bottom:1px solid #e2e8f0;}
+.mx-col{min-width:38px;width:38px;cursor:pointer;text-align:center;}
 .mx-col:hover{background:#f1f5f9 !important;}
-.mx-h{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px 2px 8px;}
-.mx-h b{font-family:'Syne',sans-serif;font-size:12px;color:#0f172a;}
+.mx-h{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:10px 2px 10px;}
+.mx-h b{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;color:#0f172a;letter-spacing:.2px;}
 .mx-hn{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:600;color:#64748b;height:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.mx-sep{border-left:2px solid #e2e8f0;}
-.mx-esq{position:sticky;left:0;z-index:4;background:#fff;min-width:200px;border-right:1px solid #e2e8f0;}
-.mx-table thead .mx-esq{z-index:6;vertical-align:middle;padding-left:18px;text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#64748b;}
-.mx-esq-der{position:sticky;right:0;z-index:4;background:#fff;min-width:78px;border-left:1px solid #e2e8f0;}
-.mx-table thead .mx-esq-der{z-index:6;vertical-align:middle;}
+.mx-sep{border-left:1px solid #e2e8f0;}
+
+/* Columnas fijas: nombre a la izquierda, total a la derecha */
+.mx-esq{position:sticky;left:0;z-index:4;background:#fff;min-width:190px;box-shadow:3px 0 8px -4px rgba(15,23,42,.12);}
+.mx-esq-der{position:sticky;right:0;z-index:4;background:#fff;min-width:84px;box-shadow:-3px 0 8px -4px rgba(15,23,42,.12);}
+.mx-table thead .mx-esq{z-index:6;vertical-align:middle;padding-left:20px;text-align:left;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:#64748b;border-bottom:1px solid #e2e8f0;}
+.mx-table thead .mx-esq-der{z-index:6;vertical-align:middle;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:#64748b;text-align:center;border-bottom:1px solid #e2e8f0;}
 .mx-name{cursor:pointer;}
-.mx-table tbody td.mx-name{padding:9px 14px;}
+.mx-table tbody td.mx-name{padding:7px 14px 7px 18px;}
 .mx-table tbody tr:hover td.mx-esq,.mx-table tbody tr:hover td.mx-esq-der{background:#f8fafc;}
-.mx-td{padding:3px !important;text-align:center;}
-.mx-pill{height:34px;min-width:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11.5px;font-family:'Inter',sans-serif;transition:transform .12s ease, box-shadow .12s ease;}
-.mx-table tbody tr:hover .mx-pill{box-shadow:0 0 0 2px rgba(15,23,42,.14);}
-.mx-pill:hover{transform:scale(1.08);}
-.mx-total{text-align:center;padding:6px 8px !important;font-weight:800;}
-.mx-mini{height:5px;background:#e2e8f0;border-radius:99px;margin-top:5px;overflow:hidden;}
+.mx-table tbody td{border-bottom:1px solid #f1f5f9;}
+
+/* Celdas */
+.mx-td{padding:4px 2px !important;text-align:center;}
+.mx-pill{height:30px;min-width:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;font-family:'Inter',sans-serif;transition:transform .12s ease;}
+.mx-pill:hover{transform:scale(1.07);}
+.mx-total{text-align:center;padding:6px 10px !important;font-weight:800;}
+.mx-mini{height:4px;background:#e2e8f0;border-radius:99px;margin-top:5px;overflow:hidden;}
 .mx-mini div{height:100%;border-radius:99px;}
-.mx-table tfoot td{background:#f8fafc;border-top:2px solid #e2e8f0;padding-top:6px;padding-bottom:6px;position:sticky;bottom:0;z-index:2;}
-.mx-table tfoot td.mx-esq,.mx-table tfoot td.mx-esq-der{z-index:5;background:#f8fafc;}
-.mx-prom{opacity:.92;}
+
+/* Fila de promedio */
+.mx-table tfoot td{background:#f8fafc;border-top:2px solid #e2e8f0;padding-top:7px;padding-bottom:7px;}
+.mx-table tfoot td.mx-esq,.mx-table tfoot td.mx-esq-der{background:#f8fafc;}
+.mx-table tfoot td.mx-esq{padding-left:20px;font-size:12px;}
+.mx-prom{height:28px;}
+
+/* Leyenda */
 .mx-leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);align-items:center;margin:0 0 14px;}
 .mx-dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px;}
 .mx-dot.mx-full{background:#10b981;}.mx-dot.mx-none{background:#cbd5e1;}
@@ -1456,7 +1470,7 @@ h1, h2, h3, h4, .font-heading { font-family: 'Outfit','Plus Jakarta Sans',sans-s
       </button>
       <button class="nav-button" data-view="matriz">
         <i data-lucide="grid-3x3" class="nav-icon"></i>
-        <span>Matriz de Avance</span>
+        <span>Matriz</span>
         <span class="nav-badge" id="badgeSesiones">—</span>
       </button>
       <button class="nav-button" data-view="aprendices">
@@ -1921,7 +1935,7 @@ function renderMatriz() {
   else lista.sort((x, y) => total(y) - total(x) || x.localeCompare(y));
 
   // Grupos contiguos de sesiones para la fila superior del encabezado
-  const rotuloGrupo = { fund: 'Fundamentos · S19–S26', migr: 'Migración de TechStore', extra: 'Extra' };
+  const rotuloGrupo = { fund: 'Fundamentos', migr: 'Migración', extra: 'Extra' };
   const grupos = [];
   SESIONES.forEach(s => {
     const ult = grupos[grupos.length - 1];
